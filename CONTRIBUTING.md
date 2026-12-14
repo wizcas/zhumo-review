@@ -100,10 +100,12 @@ Both npm packages always share the same version. `create-zhumoben` reads its own
 
 Repository setup required once:
 
-- Add an Actions secret `RELEASE_PLEASE_TOKEN` (fine-grained PAT or GitHub App
-  token with `contents: write`, `pull-requests: write`, `issues: write`). A PAT
-  or App token is required so the release PR triggers CI and the GitHub Release
-  triggers the publish workflow.
+- Create a GitHub App with `contents: write`, `pull-requests: write` and
+  `issues: write`, install it on this repository, and add the App ID as an
+  Actions variable `RELEASE_APP_ID` and its private key as an Actions secret
+  `RELEASE_APP_PRIVATE_KEY`. The workflow mints a short-lived installation
+  token so the release PR triggers CI and the GitHub Release triggers the
+  publish workflow.
 - In npm package settings for `zhumoben` and `create-zhumoben`, configure a
   Trusted Publisher pointing at this repository and workflow filename
   `publish.yml` (GitHub-hosted runners only; npm CLI >= 11.5.1, Node >= 22.14).
