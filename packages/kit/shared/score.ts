@@ -17,6 +17,20 @@ export function emptyScores(card: Scorecard): Record<string, ScoreNote> {
   return scores;
 }
 
+export function emptyChecks(card: Scorecard): Record<string, boolean> {
+  const checks: Record<string, boolean> = {};
+  for (const group of card.observations ?? []) {
+    for (const item of group.items) checks[item.id] = false;
+  }
+  return checks;
+}
+
+export function emptyManual(card: Scorecard): Record<string, string> {
+  const manual: Record<string, string> = {};
+  for (const field of card.recordFields ?? []) manual[field.id] = "";
+  return manual;
+}
+
 export function totalOf(
   card: Scorecard,
   scores: Record<string, ScoreNote>,

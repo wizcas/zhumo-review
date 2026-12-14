@@ -7,6 +7,7 @@ import {
 } from "./records.js";
 import { loadAllQuestions, loadQuestion, toMeta } from "./questions.js";
 import { renderExport } from "./export.js";
+import { collectTestingEntries, createZip } from "./testing.js";
 import type { ExportFormat, KitConfig, ScoreRecord } from "../../shared/types.js";
 
 type Next = (error?: unknown) => void;
@@ -69,6 +70,27 @@ export function createApiMiddleware(options: { cwd: string; config: KitConfig })
         }
         const result = await writeRecord(cwd, body.id ?? null, body.record);
         send(res, 200, result);
+        return;
+      }
+
+      const testingMatch = /^\/__kit\/api\/questions\/([^/]+)\/testing\.zip$/.exec(route);
+      if (testingMatch && req.method === "GET") {
+        const id = decodeURIComponent(testingMatch[1]);
+        const question = await loadQuestion(cwd, id);
+        const entries = await collectTestingEntries(question.dir);
+        if (entries.length === 0) {
+          send(res, 404, { error: `question "${id}" has no testing data` });
+          return;
+        }
+        const zip = createZip(entries);
+        res.statusCode = 200;
+        res.setHeader("content-type", "application/zip");
+        res.setHeader(
+          "content-disposition",
+          `attachment; filename="${question.id}-testing.zip"`,
+        );
+        res.setHeader("content-length", String(zip.length));
+        res.end(zip);
         return;
       }
 

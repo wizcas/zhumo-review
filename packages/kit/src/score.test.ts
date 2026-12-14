@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   bandOf,
+  emptyChecks,
+  emptyManual,
   emptyScores,
   recordIdFor,
   safeName,
@@ -142,5 +144,56 @@ describe("scorecard validation", () => {
       ],
     };
     expect(() => parseScorecard(broken)).toThrow(/duplicate/);
+  });
+
+  it("accepts observations and recordFields and fills the default field type", () => {
+    const parsed = parseScorecard({
+      ...card,
+      observations: [
+        {
+          id: "process",
+          title: "现场观察",
+          items: [
+            { id: "restate", label: "先复述思路" },
+            { id: "blind-ai", label: "全盘接受 AI", negative: true },
+          ],
+        },
+      ],
+      recordFields: [
+        { id: "prompt-quote", label: "提示词摘录" },
+        { id: "notes", label: "备注", type: "text", placeholder: "…" },
+      ],
+    });
+    expect(parsed.recordFields?.[0]?.type).toBe("textarea");
+    expect(parsed.recordFields?.[1]?.type).toBe("text");
+    expect(parsed.observations?.[0]?.items[1]?.negative).toBe(true);
+  });
+
+  it("rejects duplicate ids across score items, observations and record fields", () => {
+    const broken = {
+      ...card,
+      observations: [
+        { id: "obs", title: "Obs", items: [{ id: "a", label: "重复的观察项" }] },
+      ],
+    };
+    expect(() => parseScorecard(broken)).toThrow(/duplicate/);
+
+    const brokenField = {
+      ...card,
+      recordFields: [{ id: "b", label: "重复的记录字段" }],
+    };
+    expect(() => parseScorecard(brokenField)).toThrow(/duplicate/);
+  });
+
+  it("builds empty checks and manual maps from the scorecard", () => {
+    const withFields: Scorecard = {
+      ...card,
+      observations: [
+        { id: "obs", title: "Obs", items: [{ id: "restate", label: "复述" }] },
+      ],
+      recordFields: [{ id: "quote", label: "摘录", type: "textarea" }],
+    };
+    expect(emptyChecks(withFields)).toEqual({ restate: false });
+    expect(emptyManual(withFields)).toEqual({ quote: "" });
   });
 });

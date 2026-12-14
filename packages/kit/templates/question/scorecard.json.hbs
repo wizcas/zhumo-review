@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "max": 100,
+  "groups": [
+    {
+      "id": "core",
+      "title": "核心实现",
+      "items": [
+        {
+          "id": "impl",
+          "label": "实现正确",
+          "max": 40,
+          "fullCredit": "主流程正确，满足题面全部要求，边界情况处理得当"
+        },
+        {
+          "id": "design",
+          "label": "结构设计",
+          "max": 25,
+          "fullCredit": "职责清晰，抽象合理，能说明设计取舍"
+        }
+      ]
+    },
+    {
+      "id": "craft",
+      "title": "工程细节",
+      "items": [
+        {
+          "id": "robust",
+          "label": "边界与健壮性",
+          "max": 20,
+          "fullCredit": "异常路径、非法输入、空数据等边界均有处理"
+        },
+        {
+          "id": "verify",
+          "label": "验证与表达",
+          "max": 15,
+          "fullCredit": "主动编写测试或构造用例验证，能讲清实现和未覆盖项"
+        }
+      ]
+    }
+  ],
+  "bands": [
+    { "min": 90, "max": 100, "label": "Strong Senior", "tone": "gold" },
+    { "min": 75, "max": 89, "label": "Senior", "tone": "green" },
+    { "min": 60, "max": 74, "label": "Borderline", "tone": "amber" },
+    { "min": 0, "max": 59, "label": "No Hire", "tone": "red" }
+  ],
+  "observations": [
+    {
+      "id": "process",
+      "title": "过程观察",
+      "items": [
+        { "id": "restate", "label": "先复述理解与思路" },
+        { "id": "test-first", "label": "主动验证边界行为" },
+        { "id": "explain", "label": "能讲清实现和取舍" },
+        { "id": "blind-ai", "label": "只贴题面 / 全盘接受 AI 结果", "negative": true }
+      ]
+    }
+  ],
+  "recordFields": [
+    {
+      "id": "prompt-quote",
+      "label": "候选人提示词摘录",
+      "type": "textarea",
+      "placeholder": "记录关键提示词或多轮对话过程"
+    },
+    {
+      "id": "verification",
+      "label": "验证与测试记录",
+      "type": "textarea",
+      "placeholder": "跑了哪些用例，发现了什么问题"
+    },
+    {
+      "id": "follow-up",
+      "label": "待追问 / 复盘",
+      "type": "textarea",
+      "placeholder": "后续追问或复盘要点"
+    }
+  ]
+}

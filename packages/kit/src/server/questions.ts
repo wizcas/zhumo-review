@@ -7,9 +7,11 @@ import type {
   Chapter,
   QuestionFrontmatter,
   QuestionMeta,
+  QuestionTestingInfo,
   Scorecard,
 } from "../../shared/types.js";
 import { stripMarkdown } from "../../shared/score.js";
+import { testingInfo } from "./testing.js";
 
 export interface LoadedQuestion {
   id: string;
@@ -19,6 +21,7 @@ export interface LoadedQuestion {
   scorecard: Scorecard;
   chapters: Chapter[];
   body: string;
+  testing?: QuestionTestingInfo;
 }
 
 export function questionsDir(cwd: string): string {
@@ -77,6 +80,7 @@ export async function loadQuestion(cwd: string, id: string): Promise<LoadedQuest
     scorecard,
     chapters: extractChapters(parsed.content),
     body: parsed.content,
+    testing: await testingInfo(dir),
   };
 }
 
@@ -87,6 +91,7 @@ export function toMeta(question: LoadedQuestion): QuestionMeta {
     tags: question.frontmatter.tags ?? [],
     chapters: question.chapters,
     scorecard: question.scorecard,
+    testing: question.testing,
   };
 }
 

@@ -25,6 +25,25 @@ export const scoreGroupSchema = z.object({
   items: z.array(scoreItemSchema).min(1),
 });
 
+export const observationItemSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  negative: z.boolean().optional(),
+});
+
+export const observationGroupSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  items: z.array(observationItemSchema).min(1),
+});
+
+export const recordFieldSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  type: z.enum(["text", "textarea"]).default("textarea"),
+  placeholder: z.string().optional(),
+});
+
 export const bandSchema = z.object({
   min: z.number().int().min(0),
   max: z.number().int().min(0),
@@ -38,22 +57,53 @@ export const scorecardSchema = z
     max: z.number().int().positive(),
     groups: z.array(scoreGroupSchema).min(1),
     bands: z.array(bandSchema).min(1),
+    observations: z.array(observationGroupSchema).optional(),
+    recordFields: z.array(recordFieldSchema).optional(),
   })
   .superRefine((card, ctx) => {
     const seen = new Set<string>();
+    const seenGroups = new Set<string>();
     let sum = 0;
 
+    const claim = (id: string, kind: string) => {
+      if (seen.has(id)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `duplicate ${kind} id "${id}"`,
+        });
+      }
+      seen.add(id);
+    };
+
     for (const group of card.groups) {
+      if (seenGroups.has(group.id)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `duplicate score group id "${group.id}"`,
+        });
+      }
+      seenGroups.add(group.id);
       for (const item of group.items) {
-        if (seen.has(item.id)) {
-          ctx.addIssue({
-            code: "custom",
-            message: `duplicate score item id "${item.id}"`,
-          });
-        }
-        seen.add(item.id);
+        claim(item.id, "score item");
         sum += item.max;
       }
+    }
+
+    for (const group of card.observations ?? []) {
+      if (seenGroups.has(group.id)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `duplicate group id "${group.id}"`,
+        });
+      }
+      seenGroups.add(group.id);
+      for (const item of group.items) {
+        claim(item.id, "observation item");
+      }
+    }
+
+    for (const field of card.recordFields ?? []) {
+      claim(field.id, "record field");
     }
 
     if (sum !== card.max) {

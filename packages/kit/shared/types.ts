@@ -24,6 +24,29 @@ export interface ScoreGroup {
   items: ScoreItem[];
 }
 
+export interface ObservationItem {
+  id: string;
+  label: string;
+  /** Marks a negative / red-flag observation. The UI styles it, but it does not affect scoring. */
+  negative?: boolean;
+}
+
+export interface ObservationGroup {
+  id: string;
+  title: string;
+  items: ObservationItem[];
+}
+
+export type RecordFieldType = "text" | "textarea";
+
+export interface RecordField {
+  id: string;
+  label: string;
+  /** Defaults to `textarea` when omitted. */
+  type?: RecordFieldType;
+  placeholder?: string;
+}
+
 export interface Band {
   min: number;
   max: number;
@@ -36,6 +59,15 @@ export interface Scorecard {
   max: number;
   groups: ScoreGroup[];
   bands: Band[];
+  /** Optional on-site observation checklist rendered in the scorecard dock. */
+  observations?: ObservationGroup[];
+  /** Optional per-question manual record fields rendered in the scorecard dock. */
+  recordFields?: RecordField[];
+}
+
+export interface QuestionTestingInfo {
+  fileCount: number;
+  bytes: number;
 }
 
 export interface QuestionFrontmatter {
@@ -62,6 +94,8 @@ export interface QuestionMeta extends QuestionFrontmatter {
   tags: string[];
   chapters: Chapter[];
   scorecard: Scorecard;
+  /** Present when `questions/<id>/testing/` contains files. */
+  testing?: QuestionTestingInfo;
 }
 
 export interface ScoreNote {
@@ -87,6 +121,10 @@ export interface ScoreRecord {
   time: string;
   scores: Record<string, ScoreNote>;
   notes: RecordNotes;
+  /** On-site observation item ids -> checked. */
+  checks?: Record<string, boolean>;
+  /** Manual record field ids -> text. */
+  manual?: Record<string, string>;
   createdAt: string;
   updatedAt: string;
 }

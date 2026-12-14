@@ -15,6 +15,7 @@ import {
   CheckCircle,
   ChevronRight,
   Copy,
+  Download,
   FileText,
   Image as ImageIcon,
   Info,
@@ -307,7 +308,13 @@ function downloadBlob(blob: Blob, filename: string): void {
 
 type CopyAction = "rich" | "markdown" | "image";
 
-function QuestionCard({ children }: { children?: ReactNode }) {
+function QuestionCard({
+  label = "题目原文",
+  children,
+}: {
+  label?: string;
+  children?: ReactNode;
+}) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | undefined>(undefined);
   const [copied, setCopied] = useState<CopyAction | null>(null);
@@ -411,7 +418,7 @@ function QuestionCard({ children }: { children?: ReactNode }) {
   return (
     <div className="qcard">
       <div className="qcard__bar">
-        <span className="qcard__label">题目原文</span>
+        <span className="qcard__label">{label}</span>
         <div className="qcard__actions">
           <button
             type="button"
@@ -464,6 +471,90 @@ function QuestionCard({ children }: { children?: ReactNode }) {
       <div className="qcard__body" ref={bodyRef}>
         {children}
       </div>
+    </div>
+  );
+}
+
+function CopyBlock({
+  title = "可复制内容",
+  copyLabel = "复制",
+  children,
+}: {
+  title?: string;
+  copyLabel?: string;
+  children?: ReactNode;
+}) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<number | undefined>(undefined);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== undefined) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    const body = bodyRef.current;
+    if (!body) return;
+    try {
+      await copyPlainText((body.innerText || body.textContent || "").trim());
+      setCopied(true);
+      if (timerRef.current !== undefined) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Keep the button label unchanged when the clipboard is unavailable.
+    }
+  };
+
+  return (
+    <div className="copyblock">
+      <div className="copyblock__bar">
+        <span className="copyblock__label">{title}</span>
+        <button type="button" className="btn btn--sm" onClick={() => void handleCopy()}>
+          {copied ? (
+            <Check size={12} strokeWidth={2} aria-hidden="true" />
+          ) : (
+            <Copy size={12} strokeWidth={1.8} aria-hidden="true" />
+          )}
+          {copied ? "已复制" : copyLabel}
+        </button>
+      </div>
+      <div className="copyblock__body" ref={bodyRef}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function TestingDownload({ label = "下载测试数据包" }: { label?: string }) {
+  const { meta } = useContext(QuestionContext);
+  const info = meta?.testing;
+  if (!meta || !info || info.fileCount === 0) return null;
+
+  const href = `/__kit/api/questions/${encodeURIComponent(meta.id)}/testing.zip`;
+  return (
+    <div className="download-card">
+      <div className="download-card__info">
+        <div className="download-card__title">{label}</div>
+        <div className="download-card__meta">
+          {info.fileCount} 个文件 · {formatBytes(info.bytes)} · testing/
+        </div>
+      </div>
+      <a
+        className="btn btn--primary download-card__btn"
+        href={href}
+        download={`${meta.id}-testing.zip`}
+      >
+        <Download size={13} strokeWidth={1.8} aria-hidden="true" />
+        下载 zip
+      </a>
     </div>
   );
 }
@@ -572,5 +663,7 @@ export const mdxComponents: Record<string, any> = {
   Checklist,
   Q,
   QuestionCard,
+  CopyBlock,
+  TestingDownload,
   Rubric,
 };

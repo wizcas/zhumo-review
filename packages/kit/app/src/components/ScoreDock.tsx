@@ -4,7 +4,15 @@ import { format, isValid, parse } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { ChevronDown, Copy, Download, Plus, Save, X } from "react-feather";
 import type { ExportFormat, QuestionMeta, ScoreRecord } from "../../../shared/types";
-import { bandOf, clamp, emptyScores, recordIdFor, totalOf } from "../../../shared/score";
+import {
+  bandOf,
+  clamp,
+  emptyChecks,
+  emptyManual,
+  emptyScores,
+  recordIdFor,
+  totalOf,
+} from "../../../shared/score";
 import { api, copyText, download } from "../lib/api";
 import { currentTime, percent, today } from "../lib/format";
 import { setScoreMark } from "../lib/score-mark";
@@ -42,6 +50,8 @@ function draft(question: QuestionMeta): ScoreRecord {
     time: currentTime(),
     scores: emptyScores(question.scorecard),
     notes: { pros: "", cons: "", questions: "" },
+    checks: emptyChecks(question.scorecard),
+    manual: emptyManual(question.scorecard),
     createdAt: now,
     updatedAt: now,
   };
@@ -51,6 +61,8 @@ function hasContent(record: ScoreRecord): boolean {
   if (record.candidate.trim() || record.interviewer.trim()) return true;
   const notes = record.notes;
   if (notes.pros.trim() || notes.cons.trim() || notes.questions.trim()) return true;
+  if (Object.values(record.checks ?? {}).some(Boolean)) return true;
+  if (Object.values(record.manual ?? {}).some((value) => value.trim())) return true;
   return Object.values(record.scores).some(
     (entry) => typeof entry?.score === "number" || Boolean(entry?.note?.trim()),
   );
@@ -230,6 +242,14 @@ export function ScoreDock({
     patch({ notes: { ...record.notes, [key]: value } });
   };
 
+  const setCheck = (itemId: string, checked: boolean) => {
+    patch({ checks: { ...(record.checks ?? {}), [itemId]: checked } });
+  };
+
+  const setManual = (fieldId: string, value: string) => {
+    patch({ manual: { ...(record.manual ?? {}), [fieldId]: value } });
+  };
+
   const { total, filled, count, max } = totalOf(question.scorecard, record.scores);
   const band = filled === count ? bandOf(question.scorecard, total) : undefined;
   const liveBand = filled > 0 ? bandOf(question.scorecard, total) : undefined;
@@ -369,6 +389,62 @@ export function ScoreDock({
             </div>
           );
         })}
+
+        {question.scorecard.observations && question.scorecard.observations.length > 0 && (
+          <div className="record-section">
+            <div className="record-section__head">
+              现场记录 <span>只记事实 · 不计分</span>
+            </div>
+            {question.scorecard.observations.map((group) => (
+              <div className="check-group" key={group.id}>
+                <div className="check-group__title">{group.title}</div>
+                {group.items.map((item) => {
+                  const checked = record.checks?.[item.id] === true;
+                  return (
+                    <label
+                      className={`check-item${checked ? " is-checked" : ""}${item.negative ? " is-negative" : ""}`}
+                      key={item.id}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(event) => setCheck(item.id, event.target.checked)}
+                      />
+                      <span>{item.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {question.scorecard.recordFields && question.scorecard.recordFields.length > 0 && (
+          <div className="record-section">
+            <div className="record-section__head">
+              手动记录 <span>不计分 · 随导出</span>
+            </div>
+            {question.scorecard.recordFields.map((field) => (
+              <label className="field record-field" key={field.id}>
+                <span className="field__label">{field.label}</span>
+                {field.type === "text" ? (
+                  <input
+                    value={record.manual?.[field.id] ?? ""}
+                    placeholder={field.placeholder}
+                    onChange={(event) => setManual(field.id, event.target.value)}
+                  />
+                ) : (
+                  <textarea
+                    rows={3}
+                    value={record.manual?.[field.id] ?? ""}
+                    placeholder={field.placeholder}
+                    onChange={(event) => setManual(field.id, event.target.value)}
+                  />
+                )}
+              </label>
+            ))}
+          </div>
+        )}
 
         <div className="notes">
           <div className="notes__head">

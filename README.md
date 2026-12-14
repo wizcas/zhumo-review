@@ -58,7 +58,8 @@ my-interviews/
 ├─ questions/
 │  └─ async-scheduler/
 │     ├─ question.mdx       # frontmatter + MDX body
-│     └─ scorecard.json     # groups, items, weights, bands
+│     ├─ scorecard.json     # groups, items, weights, bands, observations, recordFields
+│     └─ testing/           # optional: files offered as a one-click zip download
 └─ records/
    ├─ 2026-11-14.1430.张三.json
    └─ _trash/
@@ -114,12 +115,42 @@ summary: 30 分钟实现一个并发上限为 2 的异步调度器。
   "bands": [
     { "min": 90, "max": 100, "label": "Strong Senior", "tone": "accent" },
     { "min": 0, "max": 49, "label": "No Hire", "tone": "red" }
+  ],
+  "observations": [
+    {
+      "id": "process",
+      "title": "现场观察",
+      "items": [
+        { "id": "restate", "label": "先复述理解与思路" },
+        { "id": "blind-ai", "label": "全盘接受 AI 结果", "negative": true }
+      ]
+    }
+  ],
+  "recordFields": [
+    {
+      "id": "prompt-quote",
+      "label": "候选人提示词摘录",
+      "type": "textarea",
+      "placeholder": "记录关键提示词"
+    }
   ]
 }
 ```
 
 `bands` must cover `0..max` without gaps. `zhumoben dev` refuses to start when
 the scorecard is inconsistent, and prints the reason.
+
+Optional `observations` render checkbox groups in the dock ("现场记录"), and
+optional `recordFields` render free-text inputs ("手动记录"). Both are saved
+with the record and included in exports. Score items, observation items and
+record field ids share one namespace and must be unique.
+
+### `testing/`
+
+Put files for the candidate under `questions/<id>/testing/`. The question page
+shows a download button that packages the whole directory as a zip via the local
+server (`zhumoben dev` / `zhumoben serve`). Do not put answers or hidden probes
+there.
 
 ### `kit.config.ts`
 
@@ -158,7 +189,9 @@ Deleting a record moves it to `records/_trash/`.
 | `<Timeline>` + `<Step time title>` | Chronological observation notes |
 | `<Checklist>` | Unchecked verification list |
 | `<Q label="Q4" question="…">` | Collapsible follow-up question |
-| `<QuestionCard>` | Original question statement with rich-text, Markdown, and image copy actions |
+| `<QuestionCard label="题目原文">` | Question statement with rich-text, Markdown, and image copy actions; use one per language |
+| `<CopyBlock title="…" copyLabel="复制发给候选人">` | Copyable block for environment prep / messages to the candidate |
+| `<TestingDownload label="下载测试数据包" />` | One-click zip download when `questions/<id>/testing/` has files |
 | `<Rubric />` | Renders the scorecard weights as a table |
 
 ### A CJK emphasis gotcha
@@ -186,6 +219,18 @@ Move the punctuation outside the emphasis instead:
 | `zhumoben build` | Build a static copy into `dist/` |
 | `zhumoben serve` | Serve `dist/` plus the records API on 5900 |
 | `zhumoben new-question <id>` | Create a question folder from the template |
+| `zhumoben check [id]` | Validate frontmatter, scorecard.json and MDX compilation |
+
+### Question template and agent skill
+
+`zhumoben new-question <id>` scaffolds a bilingual question (`<QuestionCard>`
+for Chinese and English), a copyable environment-preparation block
+(`<CopyBlock>`), a testing-data download entry (`<TestingDownload />`), and a
+`scorecard.json` with scoring items, `observations` and `recordFields`.
+
+The bundled agent skill at `.agents/skills/zhumoben-question/SKILL.md` (also
+copied into new data projects created with `npm create zhumoben`) turns a
+description or an HTML/Markdown report into a validated question in one step.
 
 `build` produces the static bundle; `serve` is what makes the records writable,
 because writing JSON needs a Node process. The dev server (5901) and the

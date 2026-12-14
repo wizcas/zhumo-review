@@ -72,7 +72,9 @@ function main(): void {
       `    pnpm install\n` +
       `    pnpm dev        # http://localhost:5901\n\n` +
       `  then add questions with:\n` +
-      `    npx zhumoben new-question my-question\n`,
+      `    npx zhumoben new-question my-question\n` +
+      `    npx zhumoben check my-question\n` +
+      `  or ask your agent to use .agents/skills/zhumoben-question/SKILL.md\n`,
   );
 }
 

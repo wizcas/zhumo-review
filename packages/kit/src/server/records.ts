@@ -67,9 +67,29 @@ function normalizeRecord(raw: Partial<ScoreRecord>): ScoreRecord {
       cons: raw.notes?.cons ?? "",
       questions: raw.notes?.questions ?? "",
     },
+    checks: normalizeChecks(raw.checks),
+    manual: normalizeManual(raw.manual),
     createdAt: raw.createdAt ?? new Date().toISOString(),
     updatedAt: raw.updatedAt ?? new Date().toISOString(),
   };
+}
+
+function normalizeChecks(raw: unknown): Record<string, boolean> {
+  if (!raw || typeof raw !== "object") return {};
+  const checks: Record<string, boolean> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (value === true) checks[key] = true;
+  }
+  return checks;
+}
+
+function normalizeManual(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== "object") return {};
+  const manual: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value === "string") manual[key] = value;
+  }
+  return manual;
 }
 
 export async function writeRecord(

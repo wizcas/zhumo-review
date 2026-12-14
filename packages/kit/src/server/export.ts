@@ -95,6 +95,25 @@ export function renderExport(
 
   const dimensionWidth = labelColumnWidth([...rows.map((row) => row.label), "维度"]);
 
+  const observationGroups = (card.observations ?? [])
+    .map((group) => ({
+      id: group.id,
+      title: group.title,
+      items: group.items
+        .filter((item) => record.checks?.[item.id] === true)
+        .map((item) => ({ id: item.id, label: item.label, negative: Boolean(item.negative) })),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const manualFields = (card.recordFields ?? [])
+    .map((field) => ({
+      id: field.id,
+      label: field.label,
+      type: field.type ?? "textarea",
+      value: record.manual?.[field.id] ?? "",
+    }))
+    .filter((field) => field.value.trim().length > 0);
+
   const isHtml = format === "html";
   const viewRows = isHtml
     ? rows.map((row) => ({ ...row, note: renderNoteMarkdown(row.note) }))
@@ -117,6 +136,8 @@ export function renderExport(
     homepage: PRODUCT_HOMEPAGE,
     groups: card.groups,
     rows: viewRows,
+    observationGroups,
+    manualFields,
     dimensionWidth,
     total,
     max,

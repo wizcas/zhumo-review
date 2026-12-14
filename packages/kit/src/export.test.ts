@@ -151,4 +151,58 @@ describe("export templates", () => {
     expect(parsed.max).toBe(100);
     expect(parsed.band).toBe("Senior");
   });
+
+  it("includes checked observations and manual record fields in exports", () => {
+    const card: Scorecard = {
+      ...scorecard,
+      observations: [
+        {
+          id: "process",
+          title: "现场观察",
+          items: [
+            { id: "restate", label: "先复述思路" },
+            { id: "blind-ai", label: "全盘接受 AI", negative: true },
+            { id: "unchecked", label: "没有勾选" },
+          ],
+        },
+      ],
+      recordFields: [
+        { id: "quote", label: "提示词摘录", type: "textarea" },
+        { id: "empty", label: "空字段", type: "text" },
+      ],
+    };
+    const extraQuestion: LoadedQuestion = { ...question, scorecard: card };
+    const extraRecord: ScoreRecord = {
+      ...record,
+      checks: { restate: true, "blind-ai": true },
+      manual: { quote: "第一行\n第二行", empty: "   " },
+    };
+
+    const md = renderExport("md", extraRecord, extraQuestion, tempDir());
+    expect(md.content).toContain("## 👀 现场记录");
+    expect(md.content).toContain("### 现场观察");
+    expect(md.content).toContain("- 先复述思路");
+    expect(md.content).toContain("**[负向]** 全盘接受 AI");
+    expect(md.content).not.toContain("没有勾选");
+    expect(md.content).toContain("## 🗒️ 手动记录");
+    expect(md.content).toContain("### 提示词摘录");
+    expect(md.content).toContain("第一行\n第二行");
+    expect(md.content).not.toContain("空字段");
+
+    const html = renderExport("html", extraRecord, extraQuestion, tempDir());
+    expect(html.content).toContain("<h2>现场记录</h2>");
+    expect(html.content).toContain('class="negative">全盘接受 AI</li>');
+    expect(html.content).not.toContain("没有勾选");
+    expect(html.content).toContain("<h2>手动记录</h2>");
+    expect(html.content).toContain("第一行\n第二行");
+    expect(html.content).not.toContain("空字段");
+
+    const json = renderExport("json", extraRecord, extraQuestion, tempDir());
+    const parsed = JSON.parse(json.content) as {
+      checks: Record<string, boolean>;
+      manual: Record<string, string>;
+    };
+    expect(parsed.checks).toEqual({ restate: true, "blind-ai": true });
+    expect(parsed.manual).toEqual({ quote: "第一行\n第二行", empty: "   " });
+  });
 });

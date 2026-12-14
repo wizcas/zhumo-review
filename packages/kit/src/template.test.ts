@@ -34,4 +34,37 @@ describe("markdown export template", () => {
     expect(markdown).toContain("{{record.notes.pros}}");
     expect(markdown).toContain("{{band}}");
   });
+
+  it("renders observation and manual sections when present", () => {
+    expect(markdown).toContain("observationGroups");
+    expect(markdown).toContain("manualFields");
+    expect(html).toContain("observationGroups");
+    expect(html).toContain("manualFields");
+  });
+});
+
+describe("question scaffold templates", () => {
+  const question = readFileSync(
+    new URL("../templates/question/question.mdx.hbs", import.meta.url),
+    "utf8",
+  );
+  const scorecard = readFileSync(
+    new URL("../templates/question/scorecard.json.hbs", import.meta.url),
+    "utf8",
+  );
+
+  it("includes bilingual question cards, copyable env prep and testing download", () => {
+    expect(question).toContain("<QuestionCard label=");
+    expect(question).toContain("Question · English");
+    expect(question).toContain("<CopyBlock");
+    expect(question).toContain("<TestingDownload");
+    expect(question).toContain("<Rubric />");
+  });
+
+  it("includes score items, observations and recordFields", () => {
+    const parsed = JSON.parse(scorecard);
+    expect(parsed.observations.length).toBeGreaterThan(0);
+    expect(parsed.recordFields.length).toBeGreaterThan(0);
+    expect(parsed.recordFields[0].type).toBe("textarea");
+  });
 });

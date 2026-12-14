@@ -31,3 +31,26 @@
 ### ❓ Q · 待追问 / 存疑
 
 {{#if record.notes.questions}}{{record.notes.questions}}{{else}}_（未填写）_{{/if}}
+
+{{#if observationGroups.length}}
+## 👀 现场记录
+
+{{#each observationGroups}}
+### {{title}}
+
+{{#each items}}
+- {{#if negative}}**[负向]** {{/if}}{{label}}
+{{/each}}
+
+{{/each}}
+{{/if}}
+{{#if manualFields.length}}
+## 🗒️ 手动记录
+
+{{#each manualFields}}
+### {{label}}
+
+{{value}}
+
+{{/each}}
+{{/if}}

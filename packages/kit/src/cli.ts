@@ -2,15 +2,21 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { compile } from "@mdx-js/mdx";
+import matter from "gray-matter";
+import Handlebars from "handlebars";
+import rehypeSlug from "rehype-slug";
+import remarkGfm from "remark-gfm";
 import { createServer, build as viteBuild, preview as vitePreview } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { loadConfig } from "./server/config.js";
-import { loadAllQuestions, listQuestionIds } from "./server/questions.js";
+import { loadAllQuestions, loadQuestion, listQuestionIds } from "./server/questions.js";
 import { zhumoben } from "./plugin.js";
 
 const pkgRoot = fileURLToPath(new URL("..", import.meta.url));
 const appRoot = path.join(pkgRoot, "app");
+const templatesRoot = fileURLToPath(new URL("../templates", import.meta.url));
 
 /** Port of the packaged/release build. */
 export const RELEASE_PORT = 5900;
@@ -26,6 +32,7 @@ Usage:
   zhumoben serve [--port 5900]
   zhumoben init
   zhumoben new-question <id>
+  zhumoben check [id]
 
 The current directory is your data project: questions/, records/ and
 kit.config.ts. Nothing leaves this machine.
@@ -61,6 +68,11 @@ async function main(): Promise<void> {
       return;
     }
     await newQuestion(process.cwd(), id);
+    return;
+  }
+
+  if (command === "check") {
+    await check(process.cwd(), argv[1]);
     return;
   }
 
@@ -214,7 +226,20 @@ async function init(cwd: string): Promise<void> {
   if (!fs.existsSync(readme)) {
     fs.writeFileSync(
       readme,
-      `# 题库\n\n每个子目录是一道题：\n\n- \`question.mdx\` — frontmatter（标题、难度、标签…）+ 正文\n- \`scorecard.json\` — 评分维度、分值与档位\n\n新建：\`npx zhumoben new-question <id>\`\n`,
+      `# 题库
+
+每个子目录是一道题：
+
+- \`question.mdx\` — frontmatter（标题、难度、标签…）+ 正文
+- \`scorecard.json\` — 评分维度、分值、档位，以及可选的现场记录（observations）和手动记录字段（recordFields）
+- \`testing/\` — 可选；放测试数据文件，题目页会出现「下载测试数据包」按钮
+
+新建：\`npx zhumoben new-question <id>\`
+校验：\`npx zhumoben check [id]\`
+
+新题目会自带中英文 \`<QuestionCard>\`、可复制的环境准备 \`<CopyBlock>\` 和测试数据下载入口 \`<TestingDownload />\`。
+可用 agent skill：\`.agents/skills/zhumoben-question/SKILL.md\`。
+`,
       "utf8",
     );
   }
@@ -223,6 +248,11 @@ async function init(cwd: string): Promise<void> {
   if (!fs.existsSync(gitkeep)) fs.writeFileSync(gitkeep, "", "utf8");
 
   console.log(`\n  zhumoben initialised in ${cwd}\n` + `  next: npx zhumoben dev\n`);
+}
+
+function renderQuestionTemplate(file: string, id: string): string {
+  const source = fs.readFileSync(path.join(templatesRoot, "question", file), "utf8");
+  return Handlebars.compile(source, { noEscape: true })({ id });
 }
 
 async function newQuestion(cwd: string, id: string): Promise<void> {
@@ -237,70 +267,59 @@ async function newQuestion(cwd: string, id: string): Promise<void> {
 
   fs.writeFileSync(
     path.join(dir, "question.mdx"),
-    `---
-title: ${id}
-subtitle: 一句话说明
-level: L3
-levelLabel: Mid+
-duration: 30 min
-stack: TypeScript
-format: 现场 / 共享编辑器
-tags: []
-summary: 用一两句话说明这道题考什么。
----
-
-## 题目
-
-在这里写题目描述。
-
-<Callout tone="info">
-  **考官提示：** 这里可以写一句话提醒。
-</Callout>
-
-## 考察要点
-
-| 维度 | 及格 | 资深 |
-| --- | --- | --- |
-| 示例 | 能跑通 | 能说清取舍 |
-`,
+    renderQuestionTemplate("question.mdx.hbs", id),
     "utf8",
   );
 
   fs.writeFileSync(
     path.join(dir, "scorecard.json"),
-    `${JSON.stringify(
-      {
-        version: 1,
-        max: 100,
-        groups: [
-          {
-            id: "core",
-            title: "核心实现",
-            items: [
-              { id: "impl", label: "实现正确", max: 50 },
-              { id: "design", label: "结构设计", max: 30 },
-            ],
-          },
-          {
-            id: "craft",
-            title: "工程细节",
-            items: [{ id: "detail", label: "边界与细节", max: 20 }],
-          },
-        ],
-        bands: [
-          { min: 90, max: 100, label: "Strong", tone: "accent" },
-          { min: 75, max: 89, label: "Pass", tone: "accent" },
-          { min: 60, max: 74, label: "Borderline", tone: "amber" },
-          { min: 0, max: 59, label: "No Hire", tone: "red" },
-        ],
-      },
-      null,
-      2,
-    )}\n`,
+    renderQuestionTemplate("scorecard.json.hbs", id).trimEnd() + "\n",
     "utf8",
   );
 
-  console.log(`  created questions/${id}\n`);
+  console.log(
+    `  created questions/${id}\n` +
+      `  next: edit question.mdx and scorecard.json, add testing/ files if needed,\n` +
+      `        then run "zhumoben check ${id}"\n`,
+  );
+}
+
+async function check(cwd: string, onlyId?: string): Promise<void> {
+  const ids = onlyId ? [onlyId] : await listQuestionIds(cwd);
+  if (ids.length === 0) {
+    console.log("  no questions to check\n");
+    return;
+  }
+
+  let failed = 0;
+  for (const id of ids) {
+    try {
+      const question = await loadQuestion(cwd, id);
+      const raw = await fs.promises.readFile(question.file, "utf8");
+      const parsed = matter(raw);
+      await compile(parsed.content, {
+        outputFormat: "program",
+        providerImportSource: "@mdx-js/react",
+        remarkPlugins: [remarkGfm],
+        rehypePlugins: [rehypeSlug],
+        development: false,
+      });
+      const testing = question.testing
+        ? ` · testing/${question.testing.fileCount} files`
+        : "";
+      console.log(`  ok    questions/${id}${testing}`);
+    } catch (error) {
+      failed += 1;
+      console.error(`  fail  questions/${id}\n        ${(error as Error).message}`);
+    }
+  }
+
+  if (failed > 0) {
+    process.exitCode = 1;
+    console.error(`\n${failed} question(s) failed validation\n`);
+  } else {
+    console.log(`\n${ids.length} question(s) ok\n`);
+  }
 }
 
 main().catch((error) => {
