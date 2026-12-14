@@ -54,7 +54,7 @@ examples/demo/  a consumer project used for development
 
 ## Commit messages
 
-Conventional commits, please:
+Conventional commits are required, including direct commits to `main`:
 
 ```
 feat(records): rename file when the candidate changes
@@ -62,16 +62,57 @@ fix(mdx): keep fenced code blocks out of the TOC
 docs: explain how band coverage is validated
 ```
 
+Use `!` or a `BREAKING CHANGE:` footer for breaking changes. PR titles are
+checked by CI, and squash merging uses the PR title as the commit message.
+
+| Commit type | Release effect |
+|---|---|
+| `feat` | minor |
+| `fix`, `perf` | patch |
+| breaking change (`!` / `BREAKING CHANGE:`) | major (minor while below `1.0.0`) |
+| `docs`, `chore`, `refactor`, `test`, `ci`, `build` | no version bump |
+
 ## Pull requests
 
 - Keep the diff focused.
 - Add or update a test when you touch `shared/` or `src/server/`.
 - Run `pnpm typecheck && pnpm test` before opening the PR.
-- If the change is user-visible, add a changeset:
+- Do not edit versions or `CHANGELOG.md` by hand; release automation does it.
 
-```bash
-pnpm dlx @changesets/cli
-```
+## Releases
+
+Releases are driven by [Release Please](https://github.com/googleapis/release-please)
+and a human-reviewed release PR.
+
+1. Pushing or merging conventional commits to `main` runs
+   `.github/workflows/release.yml`.
+2. Release Please creates or updates a single release PR containing the next
+   version, the updated `package.json` files (root, `packages/kit` and
+   `packages/create`) and the new `CHANGELOG.md` entries.
+3. A maintainer reviews the release PR and merges it when ready. Merging creates
+   the `vX.Y.Z` tag and GitHub Release.
+4. Publishing the GitHub Release triggers `.github/workflows/publish.yml`, which
+   verifies the tag matches all package versions, runs typecheck/test/build and
+   publishes `zhumoben` and `create-zhumoben` to npm via OIDC trusted publishing.
+
+Both npm packages always share the same version. `create-zhumoben` reads its own
+`package.json` version to scaffold the matching `zhumoben` dependency range.
+
+Repository setup required once:
+
+- Add an Actions secret `RELEASE_PLEASE_TOKEN` (fine-grained PAT or GitHub App
+  token with `contents: write`, `pull-requests: write`, `issues: write`). A PAT
+  or App token is required so the release PR triggers CI and the GitHub Release
+  triggers the publish workflow.
+- In npm package settings for `zhumoben` and `create-zhumoben`, configure a
+  Trusted Publisher pointing at this repository and workflow filename
+  `publish.yml` (GitHub-hosted runners only; npm CLI >= 11.5.1, Node >= 22.14).
+- Bootstrap: npm trusted publishing requires the package to exist first. Publish
+  the initial version manually (or once with a temporary `NPM_TOKEN`), then add
+  the Trusted Publisher and remove any long-lived tokens. The first release runs
+  after that are fully tokenless and include provenance automatically.
+- If a publish partially fails, rerun the `Publish` workflow via
+  `workflow_dispatch` with the same tag; already-published versions are skipped.
 
 ## Code of conduct
 

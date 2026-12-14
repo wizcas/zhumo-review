@@ -3,7 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const templateDir = fileURLToPath(new URL("../template", import.meta.url));
+const pkgRoot = fileURLToPath(new URL("..", import.meta.url));
+const templateDir = path.join(pkgRoot, "template");
 const target = path.resolve(process.cwd(), process.argv[2] ?? ".");
 const pkgFile = path.join(target, "package.json");
 
@@ -20,6 +21,13 @@ function write(file: string, content: string, overwrite = false): void {
 function main(): void {
   if (!fs.existsSync(templateDir)) {
     throw new Error(`template is missing at ${templateDir}; the package is broken`);
+  }
+
+  const ownPkg = JSON.parse(
+    fs.readFileSync(path.join(pkgRoot, "package.json"), "utf8"),
+  ) as { version?: string };
+  if (!ownPkg.version) {
+    throw new Error(`package.json at ${pkgRoot} is missing a version`);
   }
 
   fs.mkdirSync(target, { recursive: true });
@@ -61,7 +69,10 @@ function main(): void {
     build: "zhumoben build",
     serve: "zhumoben serve",
   };
-  pkg.devDependencies = { ...(pkg.devDependencies ?? {}), zhumoben: "^0.1.0" };
+  pkg.devDependencies = {
+    ...(pkg.devDependencies ?? {}),
+    zhumoben: `^${ownPkg.version}`,
+  };
 
   fs.writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
 

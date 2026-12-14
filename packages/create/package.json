@@ -4,6 +4,19 @@
   "description": "Scaffold a zhumoben interview data project.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/zhumoben/zhumoben",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zhumoben/zhumoben.git",
+    "directory": "packages/create"
+  },
+  "bugs": {
+    "url": "https://github.com/zhumoben/zhumoben/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "bin": {
     "create-zhumoben": "./dist/cli.js"
   },

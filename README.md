@@ -248,6 +248,11 @@ pnpm test
 The demo under `examples/demo` is a consumer project: it depends on
 `zhumoben` through the workspace protocol, exactly as a real user would.
 
+Releases are managed by Release Please through a reviewed release PR, which
+updates versions and `CHANGELOG.md` and publishes both npm packages on merge. See
+[CONTRIBUTING.md](./CONTRIBUTING.md#releases) for the release flow and one-time
+repository setup.
+
 ## Status
 
 Early. The schema is stable enough to use, but expect changes before `1.0`.
