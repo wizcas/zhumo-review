@@ -1,4 +1,7 @@
 import { readFileSync } from "node:fs";
+import { compile } from "@mdx-js/mdx";
+import matter from "gray-matter";
+import remarkGfm from "remark-gfm";
 import { describe, expect, it } from "vitest";
 
 const html = readFileSync(new URL("../templates/scorecard.html.hbs", import.meta.url), "utf8");
@@ -55,10 +58,30 @@ describe("question scaffold templates", () => {
 
   it("includes bilingual question cards, copyable env prep and testing download", () => {
     expect(question).toContain("<QuestionCard label=");
-    expect(question).toContain("Question · English");
     expect(question).toContain("<CopyBlock");
+    expect(question).toContain("<Tabs>");
+    expect(question).toContain('<Tab label="中文">');
+    expect(question).toContain('<Tab label="English">');
+    expect(question).toContain("Write the English version of the task statement here");
     expect(question).toContain("<TestingDownload");
     expect(question).toContain("<Rubric />");
+  });
+
+  it("uses one QuestionCard and one CopyBlock with Tabs instead of stacking languages", () => {
+    expect(question.match(/<QuestionCard\b/g)?.length).toBe(1);
+    expect(question.match(/<CopyBlock\b/g)?.length).toBe(1);
+    expect(question.match(/<Tabs>/g)?.length).toBe(2);
+    expect(question.match(/<Tab label=/g)?.length).toBe(4);
+  });
+
+  it("compiles the question template with MDX", async () => {
+    const body = matter(question.replaceAll("{{id}}", "sample-question")).content;
+    const compiled = await compile(body, {
+      outputFormat: "function-body",
+      remarkPlugins: [remarkGfm],
+    });
+    expect(String(compiled)).toContain("Tabs");
+    expect(String(compiled)).toContain("Tab");
   });
 
   it("includes score items, observations and recordFields", () => {

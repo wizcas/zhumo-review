@@ -30,10 +30,9 @@ description: "为 zhumoben 题库新增、重写或导入题目。用户给出�
    ```
    然后编辑 `questions/<id>/question.mdx` 和 `scorecard.json`。也可以直接写文件，但格式必须与模板一致。
 4. **写 `question.mdx`**，至少包含：
-   - `## 面试安排`：用 `<CopyBlock title="环境准备" copyLabel="复制发给候选人">` 包裹环境准备；如果需要，再加开场话术 `<Callout>`。
+   - `## 面试安排`：用一个 `<CopyBlock title="环境准备" copyLabel="复制发给候选人">` 包裹环境准备，内部用 `<Tabs>` 和两个 `<Tab>`（`label="中文"` / `label="English"`）切换中英文；如果需要，再加开场话术 `<Callout>`。
    - `## 题目`：
-     - 中文题面一个 `<QuestionCard label="题目原文 · 中文">`
-     - 英文题面一个 `<QuestionCard label="Question · English">`，规则、示例、要求与中文一致
+     - 用一个 `<QuestionCard label="题目原文">`，内部用 `<Tabs>` 和两个 `<Tab>`（`label="中文"` / `label="English"`）切换中英文；英文版的规则、示例、要求与中文一致，不要平铺两个 `<QuestionCard>`
      - `<TestingDownload label="下载测试数据包" />`（没有 `testing/` 文件时自动不显示）
    - `## 考察要点`、`## 评分标准`（含 `<Rubric />`）、`## 参考答案`、`## 追问`、`## 红旗与绿旗`、`## 现场操作手册` 等（按题目取舍）
 5. **写 `scorecard.json`**：见下方 schema 与约束。
@@ -48,8 +47,9 @@ description: "为 zhumoben 题库新增、重写或导入题目。用户给出�
 
 | 组件 | 用法 |
 | --- | --- |
-| `<QuestionCard label="…">` | 题面卡片，自带复制富文本 / Markdown / 图片；中英文各用一个，`label` 可自定义 |
-| `<CopyBlock title="…" copyLabel="复制发给候选人">` | 任意可复制区块，按钮把内容转成纯文本复制；用于环境准备、开场话术等 |
+| `<Tabs>` + `<Tab label="中文">` / `<Tab label="English">` | 内置 Tab 切换；默认选中第一个，选中语言会记入 localStorage（刷新后保持）；所有同标签语言 `<Tabs>` 自动联动；复制/截图只包含当前激活 Tab；不同标签集合可用同一 `sync="lang"` 联动 |
+| `<QuestionCard label="…">` | 题面卡片，自带复制富文本 / Markdown / 图片；中英文放在同一个卡片内的 `<Tabs>` 中，复制只读取当前激活语言；单语言也可直接写内容 |
+| `<CopyBlock title="…" copyLabel="复制发给候选人">` | 任意可复制区块，按钮把内容转成纯文本复制；用于环境准备、开场话术等，中英文同样放在内部 `<Tabs>` 中 |
 | `<TestingDownload label="下载测试数据包" />` | 有 `testing/` 文件时显示一键下载 zip |
 | `<Callout tone="info\|good\|warn\|bad">` | 提示块 |
 | `<Duo>` + `<Panel tone="good\|bad" title="…">` | 两栏对比（绿旗 / 红旗） |
@@ -114,8 +114,8 @@ Markdown 支持 GFM 表格、列表、代码块、链接等。注意中文强调
 
 ## 从 HTML / Markdown 报告导入
 
-- 候选人可见部分（题面、规则、示例、要求）放进 `<QuestionCard>`；有英文题面时保留为第二个 `<QuestionCard label="Question · English">`。
-- 面试前环境准备放进 `<CopyBlock>`，保证候选人复制即可。
+- 候选人可见部分（题面、规则、示例、要求）放进一个 `<QuestionCard label="题目原文">`；有英文题面时在卡片内用 `<Tabs>` 包住中文 `<Tab label="中文">` 和英文 `<Tab label="English">`，不要平铺两个 `<QuestionCard>`。
+- 面试前环境准备放进 `<CopyBlock>`，内部同样用 `<Tabs>` 切换中文 / English 两个 `<Tab>`，保证候选人复制当前语言即可。
 - 原页面的评分维度 / 分值 / 看什么 → `groups`、`items`、`fullCredit`、`bands`。
 - 原页面的现场记录勾选表 → `observations`（按原维度分组，负向项加 `negative: true`）。
 - 需要手写的备注区 → `recordFields`。

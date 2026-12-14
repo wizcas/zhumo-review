@@ -52,5 +52,30 @@
     { "min": 60, "max": 69, "label": "Mid", "tone": "blue" },
     { "min": 50, "max": 59, "label": "Junior", "tone": "gray" },
     { "min": 0, "max": 49, "label": "No Hire", "tone": "red" }
+  ],
+  "observations": [
+    {
+      "id": "process",
+      "title": "过程与思路",
+      "items": [
+        { "id": "restate", "label": "先复述并发上限、返回值与失败释放要求" },
+        { "id": "timeline", "label": "动手前画并发时间线或列出任务队列" },
+        { "id": "test", "label": "写完主动验证 2 3 1 4、reject 与 limit=1" }
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "实现观察",
+      "items": [
+        { "id": "observe-window", "label": "任意时刻最多 2 个任务运行，完成立即补位" },
+        { "id": "observe-queue", "label": "队列 FIFO；启动后新增任务正确排队" },
+        { "id": "observe-return", "label": "add 返回 Promise，透传返回值与错误" },
+        { "id": "observe-release", "label": "失败或同步抛错时释放槽位" },
+        { "id": "observe-types", "label": "TypeScript 泛型类型正确，无 any" },
+        { "id": "batch", "label": "按批 Promise.all，快任务被迫等待慢任务", "negative": true },
+        { "id": "no-limit", "label": "任务一提交就执行，没有并发限制", "negative": true },
+        { "id": "leak", "label": "只在 add 中递增计数，忘记释放", "negative": true }
+      ]
+    }
   ]
 }

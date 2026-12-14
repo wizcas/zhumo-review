@@ -237,7 +237,7 @@ async function init(cwd: string): Promise<void> {
 新建：\`npx zhumoben new-question <id>\`
 校验：\`npx zhumoben check [id]\`
 
-新题目会自带中英文 \`<QuestionCard>\`、可复制的环境准备 \`<CopyBlock>\` 和测试数据下载入口 \`<TestingDownload />\`。
+新题目会自带中英文 \`<QuestionCard>\`（内部用 \`<Tabs>\` / \`<Tab>\` 切换）、可复制的环境准备 \`<CopyBlock>\`（同样用 \`<Tabs>\` 切换）和测试数据下载入口 \`<TestingDownload />\`。
 可用 agent skill：\`.agents/skills/zhumoben-question/SKILL.md\`。
 `,
       "utf8",

@@ -4,8 +4,11 @@ import {
   isValidElement,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactElement,
   type ReactNode,
 } from "react";
 import { toBlob } from "html-to-image";
@@ -53,6 +56,209 @@ function Callout({
 
 function Duo({ children }: { children?: ReactNode }) {
   return <div className="duo">{children}</div>;
+}
+
+type TabProps = {
+  label?: ReactNode;
+  children?: ReactNode;
+};
+
+const TABS_SYNC_EVENT = "zhumoben:tabs-sync";
+const TABS_STORAGE_PREFIX = "zhumoben:tabs:";
+
+function Tab({ children }: TabProps) {
+  return <>{children}</>;
+}
+
+function tabLabelText(label: ReactNode): string | null {
+  if (typeof label === "string") return label;
+  if (typeof label === "number") return String(label);
+  return null;
+}
+
+function tabsStorageKey(labels: string[]): string {
+  return `${TABS_STORAGE_PREFIX}${encodeURIComponent([...new Set(labels)].sort().join("|"))}`;
+}
+
+function Tabs({
+  children,
+  sync,
+  persist = true,
+  storageKey,
+  ariaLabel = "内容切换",
+}: {
+  children?: ReactNode;
+  /** Tabs with the same sync key (or same label set) switch together. */
+  sync?: string;
+  /** Persist the selected tab label to localStorage. Defaults to true. */
+  persist?: boolean;
+  /** Override the localStorage key; defaults to one derived from tab labels. */
+  storageKey?: string;
+  ariaLabel?: string;
+}) {
+  const tabs = Children.toArray(children).filter(
+    (child): child is ReactElement<TabProps> =>
+      isValidElement(child) && child.type === Tab,
+  );
+  const rawLabels = tabs.map((tab) => tabLabelText((tab.props as TabProps).label));
+  const textLabels = rawLabels.every((label): label is string => label !== null)
+    ? (rawLabels as string[])
+    : null;
+  const labelSignature = textLabels ? textLabels.join("\u0001") : "";
+  const resolvedStorageKey =
+    persist && textLabels ? (storageKey ?? tabsStorageKey(textLabels)) : null;
+  const syncGroup = sync
+    ? `sync:${sync}`
+    : textLabels
+      ? `labels:${tabsStorageKey(textLabels)}`
+      : null;
+
+  const [active, setActive] = useState(() => {
+    if (!resolvedStorageKey || typeof window === "undefined") return 0;
+    try {
+      const saved = window.localStorage.getItem(resolvedStorageKey);
+      if (!saved || !textLabels) return 0;
+      const index = textLabels.indexOf(saved);
+      return index >= 0 ? index : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const didMountRef = useRef(false);
+  const baseId = useId().replace(/:/g, "");
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const activeIndex = tabs.length === 0 ? -1 : Math.min(active, tabs.length - 1);
+  const activeLabel = textLabels?.[activeIndex] ?? null;
+
+  useEffect(() => {
+    if (!resolvedStorageKey || !activeLabel) return;
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    try {
+      window.localStorage.setItem(resolvedStorageKey, activeLabel);
+    } catch {
+      // Ignore unavailable storage / private mode.
+    }
+  }, [activeLabel, resolvedStorageKey]);
+
+  const select = (index: number, focus = false) => {
+    if (tabs.length === 0) return;
+    const next = Math.max(0, Math.min(index, tabs.length - 1));
+    setActive(next);
+    if (focus) tabRefs.current[next]?.focus();
+    if (syncGroup && typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent(TABS_SYNC_EVENT, {
+          detail: {
+            group: syncGroup,
+            index: next,
+            label: textLabels?.[next] ?? null,
+          },
+        }),
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (!syncGroup || typeof window === "undefined") return;
+    const handler = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ group?: string; index?: number; label?: string | null }>
+      ).detail;
+      if (detail?.group !== syncGroup) return;
+      let next = -1;
+      if (detail.label && textLabels) next = textLabels.indexOf(detail.label);
+      if (next < 0 && typeof detail.index === "number") {
+        next = Math.max(0, Math.min(detail.index, tabs.length - 1));
+      }
+      if (next >= 0) setActive(next);
+    };
+    window.addEventListener(TABS_SYNC_EVENT, handler);
+    return () => window.removeEventListener(TABS_SYNC_EVENT, handler);
+    // labelSignature keeps the handler in sync when tab labels change order.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [syncGroup, labelSignature, tabs.length]);
+
+  if (tabs.length === 0) return <>{children}</>;
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    switch (event.key) {
+      case "ArrowRight":
+      case "ArrowDown":
+        event.preventDefault();
+        select((activeIndex + 1) % tabs.length, true);
+        break;
+      case "ArrowLeft":
+      case "ArrowUp":
+        event.preventDefault();
+        select((activeIndex - 1 + tabs.length) % tabs.length, true);
+        break;
+      case "Home":
+        event.preventDefault();
+        select(0, true);
+        break;
+      case "End":
+        event.preventDefault();
+        select(tabs.length - 1, true);
+        break;
+    }
+  };
+
+  return (
+    <div className="tabs">
+      <div
+        className="tabs__list"
+        role="tablist"
+        aria-label={ariaLabel}
+        data-tabs-controls
+        onKeyDown={handleKeyDown}
+      >
+        {tabs.map((tab, index) => {
+          const selected = index === activeIndex;
+          const props = tab.props as TabProps;
+          return (
+            <button
+              key={index}
+              ref={(element) => {
+                tabRefs.current[index] = element;
+              }}
+              type="button"
+              role="tab"
+              id={`${baseId}-tab-${index}`}
+              className="tabs__tab"
+              aria-selected={selected}
+              aria-controls={`${baseId}-panel-${index}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => select(index)}
+            >
+              {props.label ?? `Tab ${index + 1}`}
+            </button>
+          );
+        })}
+      </div>
+      {tabs.map((tab, index) => {
+        const selected = index === activeIndex;
+        const props = tab.props as TabProps;
+        return (
+          <div
+            key={index}
+            className="tabs__panel"
+            role="tabpanel"
+            id={`${baseId}-panel-${index}`}
+            aria-labelledby={`${baseId}-tab-${index}`}
+            data-tabs-panel
+            data-active={selected ? "true" : "false"}
+            hidden={!selected}
+            tabIndex={0}
+          >
+            {props.children}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 function Panel({
@@ -123,9 +329,42 @@ function Q({
   );
 }
 
+const TABS_CONTROLS_SELECTOR = "[data-tabs-controls]";
+const TABS_INACTIVE_SELECTOR = '[data-tabs-panel][data-active="false"]';
+
+/** Remove tab controls (and any inactive panels) from a cloned copy target. */
+function stripTabsControls(root: HTMLElement): void {
+  root.querySelectorAll(TABS_CONTROLS_SELECTOR).forEach((element) => element.remove());
+  root.querySelectorAll(TABS_INACTIVE_SELECTOR).forEach((element) => element.remove());
+}
+
+/** Rendered text of a copy target, excluding tab controls. */
+function renderedText(node: HTMLElement): string {
+  if (!node.querySelector(TABS_CONTROLS_SELECTOR)) {
+    return node.innerText.trim();
+  }
+
+  const clone = node.cloneNode(true) as HTMLElement;
+  stripTabsControls(clone);
+  clone.style.position = "fixed";
+  clone.style.left = "-10000px";
+  clone.style.top = "0";
+  // Keep the clone rendered: innerText returns "" for visibility: hidden nodes.
+  clone.style.opacity = "0";
+  clone.style.pointerEvents = "none";
+  clone.setAttribute("aria-hidden", "true");
+  document.body.appendChild(clone);
+  try {
+    return clone.innerText.trim();
+  } finally {
+    clone.remove();
+  }
+}
+
 /** 把渲染后的题目节点转成带内联样式的 HTML，粘贴到文档工具时保留格式。 */
 function clipboardHtml(node: HTMLElement): string {
   const clone = node.cloneNode(true) as HTMLElement;
+  stripTabsControls(clone);
 
   clone.querySelectorAll("code").forEach((element) => {
     const code = element as HTMLElement;
@@ -163,6 +402,26 @@ function copySelection(node: HTMLElement): boolean {
   return copied;
 }
 
+/** Selection fallback that leaves tab labels out of the copied range. */
+function copySelectionContent(node: HTMLElement): boolean {
+  const controls = Array.from(
+    node.querySelectorAll<HTMLElement>(
+      `${TABS_CONTROLS_SELECTOR}, ${TABS_INACTIVE_SELECTOR}`,
+    ),
+  );
+  const previous = controls.map((element) => element.style.display);
+  controls.forEach((element) => {
+    element.style.display = "none";
+  });
+  try {
+    return copySelection(node);
+  } finally {
+    controls.forEach((element, index) => {
+      element.style.display = previous[index];
+    });
+  }
+}
+
 function trimText(text: string): string {
   return text.replace(/\u00a0/g, " ").replace(/[ \t]+\n/g, "\n").trim();
 }
@@ -182,6 +441,13 @@ function serializeNode(node: Node): string {
 
   const tag = node.tagName.toLowerCase();
   if (node.classList.contains("code__bar")) return "";
+  if (node.classList.contains("tabs__list") || node.hasAttribute("data-tabs-controls")) return "";
+  if (
+    node.hasAttribute("data-tabs-panel") &&
+    node.getAttribute("data-active") !== "true"
+  ) {
+    return "";
+  }
 
   switch (tag) {
     case "p": {
@@ -340,7 +606,7 @@ function QuestionCard({
     const body = bodyRef.current;
     if (!body) return;
 
-    const text = body.innerText.trim();
+    const text = renderedText(body);
 
     try {
       if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
@@ -352,12 +618,12 @@ function QuestionCard({
         ]);
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
-      } else if (!copySelection(body)) {
+      } else if (!copySelectionContent(body)) {
         return;
       }
       flash("rich");
     } catch {
-      if (copySelection(body)) flash("rich");
+      if (copySelectionContent(body)) flash("rich");
     }
   };
 
@@ -498,7 +764,7 @@ function CopyBlock({
     const body = bodyRef.current;
     if (!body) return;
     try {
-      await copyPlainText((body.innerText || body.textContent || "").trim());
+      await copyPlainText(renderedText(body));
       setCopied(true);
       if (timerRef.current !== undefined) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => setCopied(false), 1800);
@@ -657,6 +923,8 @@ export const mdxComponents: Record<string, any> = {
   code: ({ children }: { children?: ReactNode }) => <code className="inline">{children}</code>,
   Callout,
   Duo,
+  Tabs,
+  Tab,
   Panel,
   Timeline,
   Step,

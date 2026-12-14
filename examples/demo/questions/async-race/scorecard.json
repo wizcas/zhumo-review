@@ -26,5 +26,28 @@
     { "min": 56, "max": 67, "label": "Mid", "tone": "blue" },
     { "min": 40, "max": 55, "label": "Junior", "tone": "gray" },
     { "min": 0, "max": 39, "label": "No Hire", "tone": "red" }
+  ],
+  "observations": [
+    {
+      "id": "process",
+      "title": "过程与思路",
+      "items": [
+        { "id": "restate", "label": "先复述需求与边界：乱序、取消、错误态" },
+        { "id": "plan", "label": "动手前说明请求生命周期或状态机设计" },
+        { "id": "test", "label": "写完主动构造乱序返回与失败场景验证" }
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "实现观察",
+      "items": [
+        { "id": "abort", "label": "使用 AbortController，并在清理函数中 abort" },
+        { "id": "race", "label": "用 requestId / 时间戳丢弃过期结果" },
+        { "id": "error", "label": "区分 AbortError 与真实请求错误" },
+        { "id": "cleanup", "label": "查询变化或组件卸载时清理副作用" },
+        { "id": "no-abort", "label": "只靠 let cancelled = false，从不 abort", "negative": true },
+        { "id": "abort-as-error", "label": "把 AbortError 也展示为错误提示", "negative": true }
+      ]
+    }
   ]
 }

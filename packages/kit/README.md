@@ -38,10 +38,51 @@ questions/<id>/testing/         optional files for the one-click zip download
 records/<date>.<time>.<name>.json
 ```
 
-New questions come with a bilingual `<QuestionCard>`, a copyable `<CopyBlock>`
-for environment preparation and a `<TestingDownload />` entry. The bundled
+New questions come with a bilingual `<QuestionCard>` and a copyable `<CopyBlock>`
+for environment preparation, each switching Chinese and English with `<Tabs>`,
+plus a `<TestingDownload />` entry. The bundled
 `.agents/skills/zhumoben-question/SKILL.md` skill generates complete questions
 from a description or an existing HTML/Markdown report.
+
+## Built-in MDX components
+
+| Component | Purpose |
+|---|---|
+| `<Callout tone="info\|warn\|bad\|good">` | Tinted note block |
+| `<Duo>` + `<Panel tone title>` | Two-column comparison |
+| `<Timeline>` + `<Step time title>` | Chronological observation notes |
+| `<Checklist>` | Unchecked verification list |
+| `<Q label="Q4" question="…">` | Collapsible follow-up question |
+| `<Tabs>` + `<Tab label="…">` | Accessible tab switcher for bilingual content; first tab active by default, arrow-key navigation, language tabs sync automatically, remembers the selected label in localStorage |
+| `<QuestionCard label="题目原文">` | Question statement with rich-text, Markdown and image copy; copy actions include only the active tab |
+| `<CopyBlock title="…" copyLabel="复制发给候选人">` | Copyable plain-text block; copy includes only the active tab |
+| `<TestingDownload label="下载测试数据包" />` | One-click zip download when `questions/<id>/testing/` has files |
+| `<Rubric />` | Renders scorecard weights as a table |
+
+Bilingual example:
+
+```mdx
+<CopyBlock title="环境准备" copyLabel="复制发给候选人">
+  <Tabs>
+    <Tab label="中文">面试前请准备好……</Tab>
+    <Tab label="English">Please prepare before the interview…</Tab>
+  </Tabs>
+</CopyBlock>
+
+<QuestionCard label="题目原文">
+  <Tabs>
+    <Tab label="中文">在这里写中文题目正文……</Tab>
+    <Tab label="English">Write the English statement here…</Tab>
+  </Tabs>
+</QuestionCard>
+```
+
+All language `<Tabs>` on a page switch together: tabs with the same label set
+synchronize automatically, and different label sets can be linked with the same
+`sync="…"` value. The selected tab label is persisted to `localStorage` per tab
+label set, so the chosen language survives reloads; pass `persist={false}` to
+disable or `storageKey="…"` to customize the key. Single-language
+`<QuestionCard>` / `<CopyBlock>` without `<Tabs>` keeps working.
 
 The record id is the file name without `.json`. Changing the date, the time or
 the candidate renames the file. Deleting moves it to `records/_trash/`.
