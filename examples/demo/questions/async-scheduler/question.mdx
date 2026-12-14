@@ -10,9 +10,53 @@ tags: [javascript, typescript, async, promise, live-coding]
 summary: 30 分钟实现一个并发上限为 2 的异步调度器。重点不是「能跑」，而是并发窗口、队列公平，以及失败后槽位能不能释放。
 ---
 
+## 面试安排
+
+<CopyBlock title="环境准备" copyLabel="复制发给候选人">
+
+<Tabs>
+<Tab label="中文">
+
+面试前请准备好：
+
+1. **会议工具**：Chrome / Edge 打开会议链接，测试摄像头、麦克风和屏幕共享。
+2. **编辑器 / IDE**：VS Code、Cursor 等，顺手即可。
+3. **运行环境**：Node.js 20+，可用 npm 或 pnpm 运行 TypeScript / JavaScript 文件。
+4. **AI Agent**（如允许使用）：提前登录，能正常发问并看到回复。
+5. **题目目录**：空本地文件夹即可，面试中会提供题目。
+
+不用提前写代码，能正常开工就行。
+
+</Tab>
+<Tab label="English">
+
+Please prepare before the interview:
+
+1. **Meeting tool**: open the meeting link in Chrome / Edge and test your camera, microphone and screen sharing.
+2. **Editor / IDE**: VS Code, Cursor, or anything you are comfortable with.
+3. **Runtime**: Node.js 20+, with npm or pnpm available to run TypeScript / JavaScript files.
+4. **AI Agent** (if allowed): sign in ahead of time and make sure you can ask questions and see replies.
+5. **Workspace**: an empty local folder is enough; the task will be provided during the interview.
+
+No need to write code ahead of time — just make sure you can get started.
+
+</Tab>
+</Tabs>
+
+</CopyBlock>
+
+<Callout tone="info">
+
+**开场话术**：这是一道约 30 分钟的编码题，规则都在题面里。开始前先说明你的理解和思路；实现完成后亲自讲一遍代码和关键取舍。
+
+</Callout>
+
 ## 题目
 
-<QuestionCard>
+<QuestionCard label="题目原文">
+
+<Tabs>
+<Tab label="中文">
 
 实现一个带并发限制的异步调度器 `Scheduler`，保证同时运行的任务最多有 2 个。
 
@@ -44,6 +88,43 @@ addTask(400, "4");
 - `add` 接收一个返回 Promise 的函数，并返回一个 Promise；任务完成后 resolve 任务的返回值。
 - 任务失败时，`add` 返回的 Promise 要 reject，并且不能阻塞后续任务。
 - 用 TypeScript 标注 `Scheduler` 和 `add` 的类型。
+
+</Tab>
+<Tab label="English">
+
+Implement an asynchronous scheduler `Scheduler` with a concurrency limit so that at most 2 tasks run at the same time.
+
+Complete the following code so that it outputs `2 3 1 4`:
+
+```js
+class Scheduler {
+  add(promiseCreator) {
+    // TODO
+  }
+}
+
+const timeout = (time) => new Promise((resolve) => setTimeout(resolve, time));
+
+const scheduler = new Scheduler(2);
+const addTask = (time, order) => {
+  scheduler.add(() => timeout(time)).then(() => console.log(order));
+};
+
+addTask(1000, "1");
+addTask(500, "2");
+addTask(300, "3");
+addTask(400, "4");
+// Output: 2 3 1 4
+```
+
+Additional requirements:
+
+- `add` accepts a function that returns a Promise and returns a Promise; when the task finishes, resolve it with the task's return value.
+- If a task fails, the Promise returned by `add` must reject, and it must not block subsequent tasks.
+- Use TypeScript to type `Scheduler` and `add`.
+
+</Tab>
+</Tabs>
 
 </QuestionCard>
 

@@ -189,10 +189,42 @@ Deleting a record moves it to `records/_trash/`.
 | `<Timeline>` + `<Step time title>` | Chronological observation notes |
 | `<Checklist>` | Unchecked verification list |
 | `<Q label="Q4" question="…">` | Collapsible follow-up question |
-| `<QuestionCard label="题目原文">` | Question statement with rich-text, Markdown, and image copy actions; use one per language |
-| `<CopyBlock title="…" copyLabel="复制发给候选人">` | Copyable block for environment prep / messages to the candidate |
+| `<Tabs>` + `<Tab label="中文">` / `<Tab label="English">` | Accessible tab switcher (ARIA tablist/tabpanel, arrow keys, wraps on narrow screens); all language tabs stay in sync; remembers the selected label in localStorage |
+| `<QuestionCard label="题目原文">` | Question statement with rich-text, Markdown, and image copy actions; place `<Tabs>` inside for bilingual content, copy actions only include the active tab |
+| `<CopyBlock title="…" copyLabel="复制发给候选人">` | Copyable block for environment prep / messages to the candidate; place `<Tabs>` inside for bilingual content, copy only includes the active tab |
 | `<TestingDownload label="下载测试数据包" />` | One-click zip download when `questions/<id>/testing/` has files |
 | `<Rubric />` | Renders the scorecard weights as a table |
+
+### Bilingual content with `<Tabs>`
+
+Put both languages in one `<QuestionCard>` or `<CopyBlock>` and switch them with
+`<Tabs>`; the first tab is active by default. Copy actions (rich text, Markdown,
+image, and `<CopyBlock>` plain text) only read the active tab.
+
+```mdx
+<CopyBlock title="环境准备" copyLabel="复制发给候选人">
+  <Tabs>
+    <Tab label="中文">面试前请准备好……</Tab>
+    <Tab label="English">Please prepare before the interview…</Tab>
+  </Tabs>
+</CopyBlock>
+
+<QuestionCard label="题目原文">
+  <Tabs>
+    <Tab label="中文">在这里写中文题目正文……</Tab>
+    <Tab label="English">Write the English statement here…</Tab>
+  </Tabs>
+</QuestionCard>
+```
+
+All language `<Tabs>` on the page switch together: tabs with the same label set
+(e.g. `中文` / `English`) share the selection automatically and the chosen label
+is remembered in `localStorage` (keyed by the tab label set, e.g.
+`zhumoben:tabs:English%7C%E4%B8%AD%E6%96%87`) so a language choice survives
+reloads across questions. Use `persist={false}` or `storageKey="…"` to opt out
+or customize storage; give different label sets the same `sync="lang"` prop to
+link them explicitly. Single-language `<QuestionCard>` and `<CopyBlock>` usage
+without `<Tabs>` continues to work unchanged.
 
 ### A CJK emphasis gotcha
 
@@ -223,10 +255,11 @@ Move the punctuation outside the emphasis instead:
 
 ### Question template and agent skill
 
-`zhumoben new-question <id>` scaffolds a bilingual question (`<QuestionCard>`
-for Chinese and English), a copyable environment-preparation block
-(`<CopyBlock>`), a testing-data download entry (`<TestingDownload />`), and a
-`scorecard.json` with scoring items, `observations` and `recordFields`.
+`zhumoben new-question <id>` scaffolds a bilingual question (one
+`<QuestionCard>` with `<Tabs>` switching Chinese and English), a copyable
+environment-preparation block (one `<CopyBlock>` with `<Tabs>`), a testing-data
+download entry (`<TestingDownload />`), and a `scorecard.json` with scoring
+items, `observations` and `recordFields`.
 
 The bundled agent skill at `.agents/skills/zhumoben-question/SKILL.md` (also
 copied into new data projects created with `npm create zhumoben`) turns a
