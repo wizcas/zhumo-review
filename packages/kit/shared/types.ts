@@ -84,6 +84,8 @@ export interface QuestionFrontmatter {
 export interface Chapter {
   id: string;
   title: string;
+  /** Second-level headings nested under this chapter. */
+  children?: Chapter[];
 }
 
 export interface QuestionLanguageTab {
