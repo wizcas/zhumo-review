@@ -75,7 +75,10 @@ for (const pkg of packages) {
     continue;
   }
 
-  const [pack] = report;
+  // npm 11 returns an array of pack reports; npm 12 returns an object keyed
+  // by package name.
+  const packs = Array.isArray(report) ? report : Object.values(report);
+  const [pack] = packs;
   if (!pack || pack.name !== pkg.name || pack.version !== local.version) {
     console.error(
       `[${pkg.name}] pack metadata mismatch: expected ${pkg.name}@${local.version}, got ${pack?.name}@${pack?.version}`,
