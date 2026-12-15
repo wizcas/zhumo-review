@@ -18,6 +18,7 @@ description: "为 zhumoben 题库新增、重写或导入题目。用户给出�
 1. **确定 id**：用简短的小写英文/数字/连字符 slug，例如 `dialectmark-tokenizer`。只允许 `[a-zA-Z0-9._-]`。目录已存在时先确认，不要直接覆盖。
 2. **补齐关键信息**（能从用户输入或源文件推导的就不要反复追问）：
    - 标题、副标题、难度（`level` 如 L3，`levelLabel` 如 中级）、时长、技术栈、形式、标签、一句话 summary
+   - 每种题面语言的标题和副标题（写入 `titleI18n` / `subtitleI18n`，key 必须与 `<QuestionCard>` 内的 `<Tab label="…">` 完全一致）；用户没提供时由你直接翻译或编写补齐，不要留空，完成后告诉用户已补充哪些语言的标题/副标题
    - 候选人题目要求（中文 + 英文两版）
    - 环境准备内容（面试前发给候选人的准备事项）
    - 评分维度、分值、每项满分标准（`fullCredit`）
@@ -30,6 +31,7 @@ description: "为 zhumoben 题库新增、重写或导入题目。用户给出�
    ```
    然后编辑 `questions/<id>/question.mdx` 和 `scorecard.json`。也可以直接写文件，但格式必须与模板一致。
 4. **写 `question.mdx`**，至少包含：
+   - frontmatter 的 `titleI18n` / `subtitleI18n`：为题目里出现的每一种语言提供标题和副标题，key 与题面 `<Tab label="…">` 一致。只改已有题目、给题目新增语言时，也要同步给新语言补上标题和副标题，不能只加正文 Tab。
    - `## 面试安排`：用一个 `<CopyBlock title="环境准备" copyLabel="复制发给候选人">` 包裹环境准备，内部用 `<Tabs>` 和两个 `<Tab>`（`label="中文"` / `label="English"`）切换中英文；如果需要，再加开场话术 `<Callout>`。
    - `## 题目`：
      - 用一个 `<QuestionCard label="题目原文">`，内部用 `<Tabs>` 和两个 `<Tab>`（`label="中文"` / `label="English"`）切换中英文；英文版的规则、示例、要求与中文一致，不要平铺两个 `<QuestionCard>`
@@ -48,7 +50,7 @@ description: "为 zhumoben 题库新增、重写或导入题目。用户给出�
 | 组件 | 用法 |
 | --- | --- |
 | `<Tabs>` + `<Tab label="中文">` / `<Tab label="English">` | 内置 Tab 切换；默认选中第一个，选中语言会记入 localStorage（刷新后保持）；所有同标签语言 `<Tabs>` 自动联动；复制/截图只包含当前激活 Tab；不同标签集合可用同一 `sync="lang"` 联动 |
-| `<QuestionCard label="…">` | 题面卡片，自带复制富文本 / Markdown / 图片；中英文放在同一个卡片内的 `<Tabs>` 中，复制只读取当前激活语言；单语言也可直接写内容 |
+| `<QuestionCard label="…">` | 题面卡片，自带复制富文本 / Markdown / 图片 / 下载独立 HTML；中英文放在同一个卡片内的 `<Tabs>` 中，复制和下载只读取当前激活语言；下载的 HTML 包含当前语言的标题、副标题和题目原文（来自 frontmatter 的 `titleI18n` / `subtitleI18n`）；单语言也可直接写内容 |
 | `<CopyBlock title="…" copyLabel="复制发给候选人">` | 任意可复制区块，按钮把内容转成纯文本复制；用于环境准备、开场话术等，中英文同样放在内部 `<Tabs>` 中 |
 | `<TestingDownload label="下载测试数据包" />` | 有 `testing/` 文件时显示一键下载 zip |
 | `<Callout tone="info\|good\|warn\|bad">` | 提示块 |
@@ -114,7 +116,7 @@ Markdown 支持 GFM 表格、列表、代码块、链接等。注意中文强调
 
 ## 从 HTML / Markdown 报告导入
 
-- 候选人可见部分（题面、规则、示例、要求）放进一个 `<QuestionCard label="题目原文">`；有英文题面时在卡片内用 `<Tabs>` 包住中文 `<Tab label="中文">` 和英文 `<Tab label="English">`，不要平铺两个 `<QuestionCard>`。
+- 候选人可见部分（题面、规则、示例、要求）放进一个 `<QuestionCard label="题目原文">`；有英文题面时在卡片内用 `<Tabs>` 包住中文 `<Tab label="中文">` 和英文 `<Tab label="English">`，不要平铺两个 `<QuestionCard>`。同时补齐 `titleI18n` / `subtitleI18n` 的中英文标题和副标题；源文件没提供英文标题/副标题时，根据内容翻译补齐。
 - 面试前环境准备放进 `<CopyBlock>`，内部同样用 `<Tabs>` 切换中文 / English 两个 `<Tab>`，保证候选人复制当前语言即可。
 - 原页面的评分维度 / 分值 / 看什么 → `groups`、`items`、`fullCredit`、`bands`。
 - 原页面的现场记录勾选表 → `observations`（按原维度分组，负向项加 `negative: true`）。

@@ -54,7 +54,7 @@ from a description or an existing HTML/Markdown report.
 | `<Checklist>` | Unchecked verification list |
 | `<Q label="Q4" question="…">` | Collapsible follow-up question |
 | `<Tabs>` + `<Tab label="…">` | Accessible tab switcher for bilingual content; first tab active by default, arrow-key navigation, language tabs sync automatically, remembers the selected label in localStorage |
-| `<QuestionCard label="题目原文">` | Question statement with rich-text, Markdown and image copy; copy actions include only the active tab |
+| `<QuestionCard label="题目原文">` | Question statement with rich-text, Markdown, image copy and standalone HTML download; actions include only the active language |
 | `<CopyBlock title="…" copyLabel="复制发给候选人">` | Copyable plain-text block; copy includes only the active tab |
 | `<TestingDownload label="下载测试数据包" />` | One-click zip download when `questions/<id>/testing/` has files |
 | `<Rubric />` | Renders scorecard weights as a table |
@@ -77,12 +77,30 @@ Bilingual example:
 </QuestionCard>
 ```
 
+Frontmatter for the example above:
+
+```yaml
+titleI18n:
+  中文: 中文标题
+  English: English title
+subtitleI18n:
+  中文: 中文副标题
+  English: English subtitle
+```
+
 All language `<Tabs>` on a page switch together: tabs with the same label set
 synchronize automatically, and different label sets can be linked with the same
 `sync="…"` value. The selected tab label is persisted to `localStorage` per tab
 label set, so the chosen language survives reloads; pass `persist={false}` to
 disable or `storageKey="…"` to customize the key. Single-language
 `<QuestionCard>` / `<CopyBlock>` without `<Tabs>` keeps working.
+
+Multilingual question statements must also declare `titleI18n` and `subtitleI18n`
+in frontmatter, keyed by the `<Tab label="…">` labels, so the hero and the
+downloaded standalone HTML show the title and subtitle in the selected language.
+Missing translations fail `zhumoben check` and question loading. The HTML download
+contains only the localized title, subtitle and active-language statement, with
+the page's CSS embedded and the same font links.
 
 The record id is the file name without `.json`. Changing the date, the time or
 the candidate renames the file. Deleting moves it to `records/_trash/`.

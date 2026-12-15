@@ -73,6 +73,10 @@ export interface QuestionTestingInfo {
 export interface QuestionFrontmatter {
   title: string;
   subtitle?: string;
+  /** Localized title keyed by the statement's <Tab label="…"> language labels. */
+  titleI18n?: Record<string, string>;
+  /** Localized subtitle keyed by the statement's <Tab label="…"> language labels. */
+  subtitleI18n?: Record<string, string>;
   /** L1..L5 */
   level?: string;
   /** Senior / Mid / … */

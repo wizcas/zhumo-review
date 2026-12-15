@@ -71,6 +71,12 @@ my-interviews/
 ---
 title: 异步任务调度器
 subtitle: 并发控制与 Promise 队列
+titleI18n:
+  中文: 异步任务调度器
+  English: Async Task Scheduler
+subtitleI18n:
+  中文: 并发控制与 Promise 队列
+  English: Concurrency Control and Promise Queues
 level: L3
 levelLabel: 中级
 duration: 30 min
@@ -190,7 +196,7 @@ Deleting a record moves it to `records/_trash/`.
 | `<Checklist>` | Unchecked verification list |
 | `<Q label="Q4" question="…">` | Collapsible follow-up question |
 | `<Tabs>` + `<Tab label="中文">` / `<Tab label="English">` | Accessible tab switcher (ARIA tablist/tabpanel, arrow keys, wraps on narrow screens); all language tabs stay in sync; remembers the selected label in localStorage |
-| `<QuestionCard label="题目原文">` | Question statement with rich-text, Markdown, and image copy actions; place `<Tabs>` inside for bilingual content, copy actions only include the active tab |
+| `<QuestionCard label="题目原文">` | Question statement with rich-text, Markdown, image copy and standalone HTML download actions; place `<Tabs>` inside for bilingual content, actions only include the active language |
 | `<CopyBlock title="…" copyLabel="复制发给候选人">` | Copyable block for environment prep / messages to the candidate; place `<Tabs>` inside for bilingual content, copy only includes the active tab |
 | `<TestingDownload label="下载测试数据包" />` | One-click zip download when `questions/<id>/testing/` has files |
 | `<Rubric />` | Renders the scorecard weights as a table |
@@ -199,7 +205,25 @@ Deleting a record moves it to `records/_trash/`.
 
 Put both languages in one `<QuestionCard>` or `<CopyBlock>` and switch them with
 `<Tabs>`; the first tab is active by default. Copy actions (rich text, Markdown,
-image, and `<CopyBlock>` plain text) only read the active tab.
+image, and `<CopyBlock>` plain text) and the standalone HTML download only read
+the active tab.
+
+A multilingual question statement also requires localized titles and subtitles in
+frontmatter, keyed by the `<Tab label="…">` labels:
+
+```yaml
+titleI18n:
+  中文: 异步任务调度器
+  English: Async Task Scheduler
+subtitleI18n:
+  中文: 并发控制与 Promise 队列
+  English: Concurrency Control and Promise Queues
+```
+
+`zhumoben check` and `zhumoben dev` reject a multilingual `<QuestionCard>` whose
+languages are missing from `titleI18n` or `subtitleI18n`. The downloaded HTML and
+the page hero use the currently selected language. Single-language questions keep
+working with just `title` / `subtitle`.
 
 ```mdx
 <CopyBlock title="环境准备" copyLabel="复制发给候选人">

@@ -133,9 +133,16 @@ export const scorecardSchema = z
     }
   });
 
+const localizedTextSchema = z.record(
+  z.string().refine((key) => key.trim().length > 0, "language label must not be empty"),
+  z.string().refine((value) => value.trim().length > 0, "translation must not be empty"),
+);
+
 export const frontmatterSchema = z.object({
   title: z.string().min(1),
   subtitle: z.string().optional(),
+  titleI18n: localizedTextSchema.optional(),
+  subtitleI18n: localizedTextSchema.optional(),
   level: z.string().optional(),
   levelLabel: z.string().optional(),
   duration: z.string().optional(),

@@ -56,6 +56,7 @@ export async function loadQuestion(cwd: string, id: string): Promise<LoadedQuest
   let frontmatter: QuestionFrontmatter;
   try {
     frontmatter = parseFrontmatter(parsed.data) as QuestionFrontmatter;
+    validateQuestionLanguages(frontmatter, parsed.content);
   } catch (error) {
     throw new Error(`[${id}] ${(error as Error).message}`);
   }
@@ -102,6 +103,52 @@ export async function loadAllQuestions(cwd: string): Promise<LoadedQuestion[]> {
     questions.push(await loadQuestion(cwd, id));
   }
   return questions;
+}
+
+/** Language labels of the <Tab> elements inside the question's <QuestionCard>. */
+export function questionStatementLanguages(body: string): string[] {
+  const labels = new Set<string>();
+  const cardPattern = /<QuestionCard\b[^>]*>([\s\S]*?)<\/QuestionCard>/g;
+  const tabPattern = /<Tab\b([^>]*)>/g;
+  let card: RegExpExecArray | null;
+
+  while ((card = cardPattern.exec(body)) !== null) {
+    let tab: RegExpExecArray | null;
+    tabPattern.lastIndex = 0;
+    while ((tab = tabPattern.exec(card[1])) !== null) {
+      const match =
+        /(?:^|\s)label\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*["'`]([^"'`]*)["'`]\s*\})/.exec(
+          tab[1],
+        );
+      const label = (match?.[1] ?? match?.[2] ?? match?.[3] ?? "").trim();
+      if (label) labels.add(label);
+    }
+  }
+
+  return [...labels];
+}
+
+/** A multilingual question statement requires localized title and subtitle for every language. */
+export function validateQuestionLanguages(frontmatter: QuestionFrontmatter, body: string): void {
+  const languages = questionStatementLanguages(body);
+  if (languages.length < 2) return;
+
+  const issues: string[] = [];
+  for (const language of languages) {
+    if (!frontmatter.titleI18n?.[language]?.trim()) {
+      issues.push(`  · missing titleI18n["${language}"]`);
+    }
+    if (!frontmatter.subtitleI18n?.[language]?.trim()) {
+      issues.push(`  · missing subtitleI18n["${language}"]`);
+    }
+  }
+  if (issues.length === 0) return;
+
+  throw new Error(
+    `invalid question frontmatter:\n` +
+      `  question statement uses languages ${languages.map((label) => `"${label}"`).join(", ")}, ` +
+      `but localized title/subtitle data is incomplete:\n${issues.join("\n")}`,
+  );
 }
 
 /** `## 评定框架` -> { id: "评定框架", title: "评定框架" } — matches rehype-slug. */

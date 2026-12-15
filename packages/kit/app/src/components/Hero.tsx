@@ -58,10 +58,14 @@ export function Scale({ bands, max }: { bands: Band[]; max: number }) {
 
 export function QuestionHero({
   question,
+  title = question.title,
+  subtitle = question.subtitle,
   recordCount,
   onNavigate,
 }: {
   question: QuestionMeta;
+  title?: string;
+  subtitle?: string;
   recordCount: number;
   onNavigate: (hash: string) => void;
 }) {
@@ -82,7 +86,7 @@ export function QuestionHero({
               题库
             </a>
             <span className="sep">/</span>
-            <span>{question.title}</span>
+            <span>{title}</span>
           </div>
           <div className="spacer" />
           <button type="button" className="ghost-btn" onClick={() => onNavigate("#/bank")}>
@@ -101,8 +105,8 @@ export function QuestionHero({
 
         <div className="hero__head">
           <div>
-            <h1>{question.title}</h1>
-            {question.subtitle && <p className="hero__sub">{question.subtitle}</p>}
+            <h1>{title}</h1>
+            {subtitle && <p className="hero__sub">{subtitle}</p>}
             {question.summary && <p className="hero__lead">{question.summary}</p>}
           </div>
           <div className="level">

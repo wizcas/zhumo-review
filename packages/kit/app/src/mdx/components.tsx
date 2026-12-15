@@ -25,9 +25,20 @@ import {
   XCircle,
 } from "react-feather";
 import type { QuestionMeta, Scorecard } from "../../../shared/types";
+import {
+  buildQuestionHtml,
+  collectFontLinks,
+  collectPageCss,
+  questionLanguages,
+} from "../lib/question-html";
+import { TABS_SYNC_EVENT, tabsStorageKey } from "../lib/tabs";
 import { highlight } from "./highlight";
 
-export const QuestionContext = createContext<{ meta?: QuestionMeta }>({});
+export const QuestionContext = createContext<{
+  meta?: QuestionMeta;
+  language?: string | null;
+  setLanguage?: (label: string) => void;
+}>({});
 
 const CALLOUT_ICON = {
   info: Info,
@@ -63,9 +74,6 @@ type TabProps = {
   children?: ReactNode;
 };
 
-const TABS_SYNC_EVENT = "zhumoben:tabs-sync";
-const TABS_STORAGE_PREFIX = "zhumoben:tabs:";
-
 function Tab({ children }: TabProps) {
   return <>{children}</>;
 }
@@ -74,10 +82,6 @@ function tabLabelText(label: ReactNode): string | null {
   if (typeof label === "string") return label;
   if (typeof label === "number") return String(label);
   return null;
-}
-
-function tabsStorageKey(labels: string[]): string {
-  return `${TABS_STORAGE_PREFIX}${encodeURIComponent([...new Set(labels)].sort().join("|"))}`;
 }
 
 function Tabs({
@@ -129,6 +133,14 @@ function Tabs({
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const activeIndex = tabs.length === 0 ? -1 : Math.min(active, tabs.length - 1);
   const activeLabel = textLabels?.[activeIndex] ?? null;
+  const { meta: questionMeta, setLanguage } = useContext(QuestionContext);
+
+  useEffect(() => {
+    if (!questionMeta || !setLanguage || !activeLabel) return;
+    if (questionLanguages(questionMeta).includes(activeLabel)) {
+      setLanguage(activeLabel);
+    }
+  }, [activeLabel, questionMeta, setLanguage]);
 
   useEffect(() => {
     if (!resolvedStorageKey || !activeLabel) return;
@@ -331,6 +343,15 @@ function Q({
 
 const TABS_CONTROLS_SELECTOR = "[data-tabs-controls]";
 const TABS_INACTIVE_SELECTOR = '[data-tabs-panel][data-active="false"]';
+
+/** Label of the currently visible tab inside a rendered question body. */
+function activeTabLabel(root: HTMLElement): string | null {
+  const selected = root.querySelector<HTMLElement>(
+    '[role="tab"][aria-selected="true"]',
+  );
+  const label = selected?.textContent?.trim();
+  return label || null;
+}
 
 /** Remove tab controls (and any inactive panels) from a cloned copy target. */
 function stripTabsControls(root: HTMLElement): void {
@@ -572,7 +593,7 @@ function downloadBlob(blob: Blob, filename: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-type CopyAction = "rich" | "markdown" | "image";
+type CopyAction = "rich" | "markdown" | "image" | "html";
 
 function QuestionCard({
   label = "题目原文",
@@ -586,6 +607,7 @@ function QuestionCard({
   const [copied, setCopied] = useState<CopyAction | null>(null);
   const [imageBusy, setImageBusy] = useState(false);
   const [imageDownloaded, setImageDownloaded] = useState(false);
+  const { meta, language } = useContext(QuestionContext);
 
   useEffect(() => {
     return () => {
@@ -637,6 +659,27 @@ function QuestionCard({
     } catch {
       // Leave the label unchanged when the clipboard is unavailable.
     }
+  };
+
+  const handleDownloadHtml = () => {
+    const body = bodyRef.current;
+    if (!body || !meta) return;
+
+    const activeLanguage = activeTabLabel(body) ?? language;
+    const clone = body.cloneNode(true) as HTMLElement;
+    stripTabsControls(clone);
+    const html = buildQuestionHtml({
+      meta,
+      language: activeLanguage,
+      bodyHtml: clone.innerHTML,
+      styles: collectPageCss(),
+      fontLinks: collectFontLinks(),
+    });
+    downloadBlob(
+      new Blob([html], { type: "text/html;charset=utf-8" }),
+      `${meta.id}.html`,
+    );
+    flash("html");
   };
 
   const handleCopyImage = async () => {
@@ -731,6 +774,19 @@ function QuestionCard({
                   ? "已下载"
                   : "已复制"
                 : "图片"}
+          </button>
+          <button
+            type="button"
+            className="btn btn--sm"
+            onClick={handleDownloadHtml}
+            title="下载独立 HTML，包含当前语言的标题、副标题和题目原文"
+          >
+            {copied === "html" ? (
+              <Check size={12} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Download size={12} strokeWidth={1.8} aria-hidden="true" />
+            )}
+            {copied === "html" ? "已下载" : "下载HTML"}
           </button>
         </div>
       </div>
