@@ -1,6 +1,6 @@
 {
   "name": "create-zhumoben",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Scaffold a zhumoben interview data project.",
   "type": "module",
   "license": "MIT",
