@@ -26,6 +26,29 @@ import { Timer } from "./Timer";
 registerLocale("zh-CN", zhCN);
 
 const DATE_FORMAT = "yyyy-MM-dd HH:mm";
+const INTERVIEWER_STORAGE_KEY = "zhumo-review:interviewer";
+
+function readStoredInterviewer(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(INTERVIEWER_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function storeInterviewer(name: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (name.trim()) {
+      window.localStorage.setItem(INTERVIEWER_STORAGE_KEY, name);
+    } else {
+      window.localStorage.removeItem(INTERVIEWER_STORAGE_KEY);
+    }
+  } catch {
+    // localStorage may be unavailable (private mode or blocked storage).
+  }
+}
 
 function toDate(date: string, time: string): Date {
   const parsed = parse(`${date} ${time || "00:00"}`, DATE_FORMAT, new Date());
@@ -49,7 +72,7 @@ function draft(question: QuestionMeta): ScoreRecord {
     questionId: question.id,
     questionTitle: question.title,
     candidate: "",
-    interviewer: "",
+    interviewer: readStoredInterviewer(),
     date: today(),
     time: currentTime(),
     scores: emptyScores(question.scorecard),
@@ -103,6 +126,7 @@ export function ScoreDock({
         if (recordId) {
           const loaded = await api.record(recordId);
           if (!alive) return;
+          if (loaded.interviewer.trim()) storeInterviewer(loaded.interviewer);
           savedIdRef.current = recordId;
           setSavedId(recordId);
           setRecord(loaded);
@@ -118,6 +142,7 @@ export function ScoreDock({
         if (latest) {
           const loaded = await api.record(latest.id);
           if (!alive) return;
+          if (loaded.interviewer.trim()) storeInterviewer(loaded.interviewer);
           savedIdRef.current = latest.id;
           setSavedId(latest.id);
           setRecord(loaded);
@@ -334,7 +359,10 @@ export function ScoreDock({
             <input
               value={record.interviewer}
               placeholder="你的名字"
-              onChange={(event) => patch({ interviewer: event.target.value })}
+              onChange={(event) => {
+                storeInterviewer(event.target.value);
+                patch({ interviewer: event.target.value });
+              }}
             />
           </label>
           <label className="field">
