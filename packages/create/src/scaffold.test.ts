@@ -7,7 +7,7 @@ import { scaffold } from "./scaffold";
 const tempDirs: string[] = [];
 
 function tempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "create-zhumoben-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "create-zhumo-review-"));
   tempDirs.push(dir);
   return dir;
 }
@@ -30,11 +30,11 @@ describe("scaffold", () => {
     expect(pkg.private).toBe(true);
     expect(pkg.type).toBe("module");
     expect(pkg.scripts).toEqual({
-      dev: "zhumoben dev",
-      build: "zhumoben build",
-      serve: "zhumoben serve",
+      dev: "zhumo dev",
+      build: "zhumo build",
+      serve: "zhumo serve",
     });
-    expect(pkg.devDependencies).toEqual({ zhumoben: "^1.2.3" });
+    expect(pkg.devDependencies).toEqual({ "zhumo-review": "^1.2.3" });
 
     for (const file of [
       ".gitignore",
@@ -42,7 +42,7 @@ describe("scaffold", () => {
       "README.md",
       "questions/README.md",
       "records/.gitkeep",
-      ".agents/skills/zhumoben-question/SKILL.md",
+      ".agents/skills/zhumo-question/SKILL.md",
     ]) {
       expect(
         fs.existsSync(path.join(target, file)),
@@ -72,14 +72,14 @@ describe("scaffold", () => {
     expect(pkg.name).toBe("custom-name");
     expect(pkg.custom).toBe(true);
     expect(pkg.scripts).toEqual({
-      dev: "zhumoben dev",
-      build: "zhumoben build",
-      serve: "zhumoben serve",
+      dev: "zhumo dev",
+      build: "zhumo build",
+      serve: "zhumo serve",
       lint: "eslint .",
     });
     expect(pkg.devDependencies).toEqual({
       typescript: "^5.0.0",
-      zhumoben: "^0.4.0",
+      "zhumo-review": "^0.4.0",
     });
   });
 

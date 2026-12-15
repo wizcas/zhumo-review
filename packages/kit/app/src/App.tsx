@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { questions as questionEntries } from "virtual:zhumoben/questions";
-import { config } from "virtual:zhumoben/config";
+import { questions as questionEntries } from "virtual:zhumo/questions";
+import { config } from "virtual:zhumo/config";
 import { PRODUCT_NAME } from "../../shared/brand";
 import type { RecordSummary } from "../../shared/types";
 import { TopBar } from "./components/TopBar";

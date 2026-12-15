@@ -9,7 +9,7 @@ import {
 } from "./server/testing.js";
 
 function tempQuestion(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zhumoben-testing-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zhumo-review-testing-"));
   fs.mkdirSync(path.join(dir, "question"), { recursive: true });
   return path.join(dir, "question");
 }

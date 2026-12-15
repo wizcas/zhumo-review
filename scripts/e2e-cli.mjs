@@ -25,7 +25,7 @@ function run(args, cwd) {
   return result;
 }
 
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), "zhumoben-e2e-"));
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), "zhumo-review-e2e-"));
 const project = path.join(temp, "e2e-project");
 
 try {
@@ -41,23 +41,23 @@ try {
   const generated = JSON.parse(
     fs.readFileSync(path.join(project, "package.json"), "utf8"),
   );
-  if (generated.devDependencies?.zhumoben !== `^${createPkg.version}`) {
+  if (generated.devDependencies?.["zhumo-review"] !== `^${createPkg.version}`) {
     throw new Error(
-      `create-zhumoben generated ${generated.devDependencies?.zhumoben}, expected ^${createPkg.version}`,
+      `create-zhumo-review generated ${generated.devDependencies?.["zhumo-review"]}, expected ^${createPkg.version}`,
     );
   }
   if (
-    !fs.existsSync(
-      path.join(project, ".agents/skills/zhumoben-question/SKILL.md"),
-    )
+    !fs.existsSync(path.join(project, ".agents/skills/zhumo-question/SKILL.md"))
   ) {
-    throw new Error("create-zhumoben did not scaffold the bundled agent skill");
+    throw new Error(
+      "create-zhumo-review did not scaffold the bundled agent skill",
+    );
   }
 
   const version = run([kitCli, "--version"], project).stdout.trim();
   if (version !== kitPkg.version) {
     throw new Error(
-      `zhumoben --version returned ${version}, expected ${kitPkg.version}`,
+      `zhumo --version returned ${version}, expected ${kitPkg.version}`,
     );
   }
 
@@ -80,7 +80,7 @@ try {
   }
 
   console.log(
-    `CLI e2e ok (create-zhumoben@${createPkg.version} + zhumoben@${kitPkg.version})`,
+    `CLI e2e ok (create-zhumo-review@${createPkg.version} + zhumo-review@${kitPkg.version})`,
   );
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });

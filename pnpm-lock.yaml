@@ -193,7 +193,7 @@ importers:
 
   examples/demo:
     devDependencies:
-      zhumoben:
+      zhumo-review:
         specifier: workspace:*
         version: link:../../packages/kit
 

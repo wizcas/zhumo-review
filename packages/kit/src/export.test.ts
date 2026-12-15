@@ -48,7 +48,7 @@ const record: ScoreRecord = {
 };
 
 function tempDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "zhumoben-export-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "zhumo-review-export-"));
 }
 
 describe("export templates", () => {
@@ -70,7 +70,7 @@ describe("export templates", () => {
     expect(out.content).not.toContain("| ---");
     expect(out.content).toContain("结构清晰");
     expect(out.content).toContain(
-      "[朱墨本](https://github.com/zhumoben/zhumoben)",
+      "[朱墨本](https://github.com/wizcas/zhumo-review)",
     );
     expect(out.content).not.toContain("记录文件");
     expect(out.content).toMatch(
@@ -86,7 +86,7 @@ describe("export templates", () => {
     expect(out.content).toContain("动态渲染");
     expect(out.content).toContain("朱墨本");
     expect(out.content).toContain(
-      'href="https://github.com/zhumoben/zhumoben"',
+      'href="https://github.com/wizcas/zhumo-review"',
     );
     expect(out.content).toContain('target="_blank"');
     expect(out.content).toContain('class="col-dim"');

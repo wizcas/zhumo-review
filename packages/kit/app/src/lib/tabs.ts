@@ -1,5 +1,5 @@
-export const TABS_SYNC_EVENT = "zhumoben:tabs-sync";
-export const TABS_STORAGE_PREFIX = "zhumoben:tabs:";
+export const TABS_SYNC_EVENT = "zhumo-review:tabs-sync";
+export const TABS_STORAGE_PREFIX = "zhumo-review:tabs:";
 
 export function tabsStorageKey(labels: string[]): string {
   return `${TABS_STORAGE_PREFIX}${encodeURIComponent([...new Set(labels)].sort().join("|"))}`;

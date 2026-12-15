@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "zhumoben dev"
+    "dev": "zhumo dev"
   },
   "devDependencies": {
-    "zhumoben": "workspace:*"
+    "zhumo-review": "workspace:*"
   }
 }

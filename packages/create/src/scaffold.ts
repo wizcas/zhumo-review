@@ -70,13 +70,13 @@ export function scaffold(target: string, version: string): string {
 
   pkg.scripts = {
     ...(pkg.scripts ?? {}),
-    dev: "zhumoben dev",
-    build: "zhumoben build",
-    serve: "zhumoben serve",
+    dev: "zhumo dev",
+    build: "zhumo build",
+    serve: "zhumo serve",
   };
   pkg.devDependencies = {
     ...(pkg.devDependencies ?? {}),
-    zhumoben: `^${version}`,
+    "zhumo-review": `^${version}`,
   };
 
   fs.writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`, "utf8");

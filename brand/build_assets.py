@@ -102,14 +102,14 @@ MARK_SMALL_D = (
     "a1.5 1.5 0 0 1-1.5 1.5H10.9a1.5 1.5 0 0 1-1.5-1.5v-16a1.5 1.5 0 0 1 1.5-1.5Z"
 )
 
-SVG_TMPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 4.6 22 22" width="{w}" height="{w}" role="img" aria-labelledby="zhumoben-mark-title">
-  <title id="zhumoben-mark-title">朱墨本</title>
+SVG_TMPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 4.6 22 22" width="{w}" height="{w}" role="img" aria-labelledby="zhumo-review-mark-title">
+  <title id="zhumo-review-mark-title">朱墨本</title>
   <path d="{d}" fill="currentColor"/>
 </svg>
 """
 
-FAVICON_TMPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="{w}" height="{w}" role="img" aria-labelledby="zhumoben-favicon-title">
-  <title id="zhumoben-favicon-title">朱墨本</title>
+FAVICON_TMPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="{w}" height="{w}" role="img" aria-labelledby="zhumo-review-favicon-title">
+  <title id="zhumo-review-favicon-title">朱墨本</title>
   <style>
     .plate {{ fill: #15181c; }}
     .page {{ fill: #f2f3f5; }}
@@ -128,9 +128,9 @@ FAVICON_TMPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" wi
 
 def write_svgs() -> None:
     files = {
-        "zhumoben-mark.svg": SVG_TMPL.format(w=32, d=MARK_D),
-        "zhumoben-mark-small.svg": SVG_TMPL.format(w=32, d=MARK_SMALL_D),
-        "zhumoben-favicon.svg": FAVICON_TMPL.format(w=32, d=MARK_D),
+        "zhumo-review-mark.svg": SVG_TMPL.format(w=32, d=MARK_D),
+        "zhumo-review-mark-small.svg": SVG_TMPL.format(w=32, d=MARK_SMALL_D),
+        "zhumo-review-favicon.svg": FAVICON_TMPL.format(w=32, d=MARK_D),
     }
     for name, content in files.items():
         with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n") as fh:
@@ -139,12 +139,12 @@ def write_svgs() -> None:
 
 def write_pngs() -> None:
     for px in (512, 1024):
-        raster(MARK, px, INK, ss=4).save(os.path.join(OUT, f"zhumoben-mark-{px}.png"))
-        raster(MARK, px, PAPER, ss=4).save(os.path.join(OUT, f"zhumoben-mark-{px}-inverse.png"))
+        raster(MARK, px, INK, ss=4).save(os.path.join(OUT, f"zhumo-review-mark-{px}.png"))
+        raster(MARK, px, PAPER, ss=4).save(os.path.join(OUT, f"zhumo-review-mark-{px}-inverse.png"))
 
     plate = raster(Group([Fill(rounded_rect(0, 0, 32, 32, 7))]), 512, INK, ss=4)
     plate.alpha_composite(raster(FAVICON, 512, PAPER, ss=4))
-    plate.save(os.path.join(OUT, "zhumoben-favicon-512.png"))
+    plate.save(os.path.join(OUT, "zhumo-review-favicon-512.png"))
 
 
 # ------------------------------------------------------------------ preview

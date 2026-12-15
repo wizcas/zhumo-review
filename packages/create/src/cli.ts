@@ -23,21 +23,21 @@ function main(): void {
   scaffold(target, ownVersion());
 
   console.log(
-    `\n  zhumoben data project created in ${target}\n\n` +
+    `\n  Zhumo Review data project created in ${target}\n\n` +
       `  next:\n` +
       `    cd ${path.relative(process.cwd(), target) || "."}\n` +
       `    pnpm install\n` +
       `    pnpm dev        # http://localhost:5901\n\n` +
       `  then add questions with:\n` +
-      `    npx zhumoben new-question my-question\n` +
-      `    npx zhumoben check my-question\n` +
-      `  or ask your agent to use .agents/skills/zhumoben-question/SKILL.md\n`,
+      `    npx zhumo new-question my-question\n` +
+      `    npx zhumo check my-question\n` +
+      `  or ask your agent to use .agents/skills/zhumo-question/SKILL.md\n`,
   );
 }
 
 try {
   main();
 } catch (error) {
-  console.error(`\n[create-zhumoben] ${(error as Error).message}\n`);
+  console.error(`\n[create-zhumo-review] ${(error as Error).message}\n`);
   process.exit(1);
 }
