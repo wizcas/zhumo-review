@@ -48,6 +48,7 @@ describe("markdown export template", () => {
     expect(markdown).toContain("{{#each rows}}");
     expect(markdown).toContain("{{record.notes.pros}}");
     expect(markdown).toContain("{{band}}");
+    expect(markdown).not.toContain("### 📌");
   });
 
   it("renders observation and manual sections when present", () => {
