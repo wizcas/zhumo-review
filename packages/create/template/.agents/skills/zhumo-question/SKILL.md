@@ -7,6 +7,10 @@ description: "为朱墨本（Zhumo Review）题库新增、重写或导入题目
 
 目标：把用户的题目要求（或已有 HTML / Markdown / 文档）转成 Zhumo Review 数据项目里的题目，并保证 `npx zhumo check <id>` 通过。
 
+## 特殊规则：候选人可见内容一律放进 `<QuestionCard>`
+
+所有给候选人看的题目描述类内容都必须放进 `<QuestionCard>`，不只限于 `## 题目` 一节的题面。比如独立成节的扩展题（`## 扩展题`）、补充材料、附录题目等，也要分别用 `<QuestionCard label="…">` 包起来，内部仍用 `<Tabs>` 切换语言，这样每块候选内容都有和题面一致的复制富文本 / Markdown / 图片 / 下载独立 HTML 按钮，并且不会和主题面混在一起复制或下载。面试官可见的考察要点、评分标准、参考答案、追问、probe 等不放进 `<QuestionCard>`。
+
 ## 工作目录与边界
 
 - 在 Zhumo Review 数据项目根目录操作：应能看到 `questions/`、`records/`、`kit.config.ts`（或 `package.json` 里依赖 `zhumo-review`）。
@@ -36,6 +40,7 @@ description: "为朱墨本（Zhumo Review）题库新增、重写或导入题目
    - `## 题目`：
      - 用一个 `<QuestionCard label="题目原文">`，内部用 `<Tabs>` 和两个 `<Tab>`（`<Tab label="中文" lang="zh">` / `<Tab label="English" lang="en">`）切换中英文；英文版的规则、示例、要求与中文一致，不要平铺两个 `<QuestionCard>`
      - `<TestingDownload label="下载测试数据包" />`（没有 `testing/` 文件时自动不显示）
+   - 其他候选人可见的题目描述类章节（如 `## 扩展题`）：同样用单独的 `<QuestionCard label="扩展题">` 包裹，内部用 `<Tabs>` 切换中英文，不要直接把内容裸放在 section 里；面试官可见的备注放在卡片之外
    - `## 考察要点`、`## 评分标准`（含 `<Rubric />`）、`## 参考答案`、`## 追问`、`## 红旗与绿旗`、`## 现场操作手册` 等（按题目取舍）
 5. **写 `scorecard.json`**：见下方 schema 与约束。
 6. **可选测试数据**：把要给候选人的文件放到 `questions/<id>/testing/`（保留子目录结构）。不要放参考答案、隐藏 probe 期望输出等泄露内容。
@@ -50,7 +55,7 @@ description: "为朱墨本（Zhumo Review）题库新增、重写或导入题目
 | 组件 | 用法 |
 | --- | --- |
 | `<Tabs>` + `<Tab label="中文" lang="zh">` / `<Tab label="English" lang="en">` | 内置 Tab 切换；`label` 是页面显示的自然语言，`lang` 是标准 i18n 语言代码（`zh`、`en`、`zh-CN` 等，多语言题面必填）；默认选中第一个，选中语言会记入 localStorage（刷新后保持）；所有同标签语言 `<Tabs>` 自动联动；复制/截图只包含当前激活 Tab；不同标签集合可用同一 `sync="lang"` 联动 |
-| `<QuestionCard label="…">` | 题面卡片，自带复制富文本 / Markdown / 图片 / 下载独立 HTML；中英文放在同一个卡片内的 `<Tabs>` 中，复制和下载只读取当前激活语言；下载的 HTML 包含当前语言的标题、副标题和题目原文（来自 frontmatter 的 `titleI18n` / `subtitleI18n`）；单语言也可直接写内容 |
+| `<QuestionCard label="…">` | 候选人可见的题目描述卡片（所有给候选人看的题目描述类内容都应放进 QuestionCard，不只是 `## 题目`），自带复制富文本 / Markdown / 图片 / 下载独立 HTML；中英文放在同一个卡片内的 `<Tabs>` 中，复制和下载只读取当前激活语言；下载的 HTML 包含当前语言的标题、副标题和卡片正文（标题/副标题来自 frontmatter 的 `titleI18n` / `subtitleI18n`）；单语言也可直接写内容 |
 | `<CopyBlock title="…" copyLabel="复制发给候选人">` | 任意可复制区块，按钮把内容转成纯文本复制；用于环境准备、开场话术等，中英文同样放在内部 `<Tabs>` 中 |
 | `<TestingDownload label="下载测试数据包" />` | 有 `testing/` 文件时显示一键下载 zip |
 | `<Callout tone="info\|good\|warn\|bad">` | 提示块 |
@@ -116,7 +121,7 @@ Markdown 支持 GFM 表格、列表、代码块、链接等。注意中文强调
 
 ## 从 HTML / Markdown 报告导入
 
-- 候选人可见部分（题面、规则、示例、要求）放进一个 `<QuestionCard label="题目原文">`；有英文题面时在卡片内用 `<Tabs>` 包住中文 `<Tab label="中文" lang="zh">` 和英文 `<Tab label="English" lang="en">`，不要平铺两个 `<QuestionCard>`。同时补齐 `titleI18n` / `subtitleI18n` 的标准语言代码 key（如 `zh` / `en`）对应的标题和副标题；源文件没提供英文标题/副标题时，根据内容翻译补齐。
+- 候选人可见部分（题面、规则、示例、要求）放进一个 `<QuestionCard label="题目原文">`；有英文题面时在卡片内用 `<Tabs>` 包住中文 `<Tab label="中文" lang="zh">` 和英文 `<Tab label="English" lang="en">`，不要平铺两个 `<QuestionCard>`。同时补齐 `titleI18n` / `subtitleI18n` 的标准语言代码 key（如 `zh` / `en`）对应的标题和副标题；源文件没提供英文标题/副标题时，根据内容翻译补齐。扩展题等独立成节的候选人可见内容，也分别用 `<QuestionCard label="扩展题">` 等包裹，内部同样用 `<Tabs>` 切换中英文。
 - 面试前环境准备放进 `<CopyBlock>`，内部同样用 `<Tabs>` 切换中文 / English 两个 `<Tab>`，保证候选人复制当前语言即可。
 - 原页面的评分维度 / 分值 / 看什么 → `groups`、`items`、`fullCredit`、`bands`。
 - 原页面的现场记录勾选表 → `observations`（按原维度分组，负向项加 `negative: true`）。
