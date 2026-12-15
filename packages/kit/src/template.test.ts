@@ -62,8 +62,8 @@ describe("question scaffold templates", () => {
     expect(question).toContain("<QuestionCard label=");
     expect(question).toContain("<CopyBlock");
     expect(question).toContain("<Tabs>");
-    expect(question).toContain('<Tab label="中文">');
-    expect(question).toContain('<Tab label="English">');
+    expect(question).toContain('<Tab label="中文" lang="zh">');
+    expect(question).toContain('<Tab label="English" lang="en">');
     expect(question).toContain("Write the English version of the task statement here");
     expect(question).toContain("<TestingDownload");
     expect(question).toContain("<Rubric />");
@@ -73,11 +73,11 @@ describe("question scaffold templates", () => {
     const parsed = matter(question.replaceAll("{{id}}", "sample-question"));
     const frontmatter = parseFrontmatter(parsed.data);
     expect(frontmatter.titleI18n).toEqual({
-      中文: "sample-question",
-      English: "sample-question",
+      zh: "sample-question",
+      en: "sample-question",
     });
-    expect(frontmatter.subtitleI18n?.["中文"]).toBeTruthy();
-    expect(frontmatter.subtitleI18n?.English).toBeTruthy();
+    expect(frontmatter.subtitleI18n?.zh).toBeTruthy();
+    expect(frontmatter.subtitleI18n?.en).toBeTruthy();
     expect(() => validateQuestionLanguages(frontmatter, parsed.content)).not.toThrow();
   });
 

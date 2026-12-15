@@ -1,17 +1,21 @@
+import {
+  isLanguageCode,
+  lookupLocalizedText,
+  normalizeLanguageCode,
+} from "../../../shared/i18n";
 import type { QuestionMeta } from "../../../shared/types";
 
 export type LocalizedQuestionField = "title" | "subtitle";
 
-/** Languages declared by the localized title/subtitle maps, in declaration order. */
+/** Normalized i18n language codes declared by the localized title/subtitle maps. */
 export function questionLanguages(meta: QuestionMeta): string[] {
-  const labels = new Set<string>();
-  for (const label of Object.keys(meta.titleI18n ?? {})) {
-    if (label.trim()) labels.add(label);
+  const codes = new Set<string>();
+  for (const map of [meta.titleI18n, meta.subtitleI18n]) {
+    for (const key of Object.keys(map ?? {})) {
+      if (isLanguageCode(key)) codes.add(normalizeLanguageCode(key));
+    }
   }
-  for (const label of Object.keys(meta.subtitleI18n ?? {})) {
-    if (label.trim()) labels.add(label);
-  }
-  return [...labels];
+  return [...codes];
 }
 
 /** Resolve a localized title/subtitle, falling back to the base frontmatter value. */
@@ -21,7 +25,7 @@ export function localizedQuestionText(
   language?: string | null,
 ): string {
   const map = field === "title" ? meta.titleI18n : meta.subtitleI18n;
-  const translated = language ? map?.[language]?.trim() : undefined;
+  const translated = lookupLocalizedText(map, language)?.trim();
   return translated || (meta[field] ?? "").trim();
 }
 
@@ -50,10 +54,11 @@ const DEFAULT_FONT_LINKS = [
 ].join("\n");
 
 function htmlLanguage(language?: string | null): string {
-  const label = (language ?? "").trim();
-  if (/^zh|中文/i.test(label)) return "zh-CN";
-  if (/^en|english/i.test(label)) return "en";
-  return label || "zh-CN";
+  const code = (language ?? "").trim();
+  if (isLanguageCode(code)) return normalizeLanguageCode(code);
+  if (/^中文|zh/i.test(code)) return "zh";
+  if (/english/i.test(code)) return "en";
+  return "zh";
 }
 
 /** Same-origin CSS currently applied to the page, including dev style tags and built stylesheets. */

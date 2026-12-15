@@ -53,7 +53,7 @@ from a description or an existing HTML/Markdown report.
 | `<Timeline>` + `<Step time title>` | Chronological observation notes |
 | `<Checklist>` | Unchecked verification list |
 | `<Q label="Q4" question="…">` | Collapsible follow-up question |
-| `<Tabs>` + `<Tab label="…">` | Accessible tab switcher for bilingual content; first tab active by default, arrow-key navigation, language tabs sync automatically, remembers the selected label in localStorage |
+| `<Tabs>` + `<Tab label="中文" lang="zh">` | Accessible tab switcher for bilingual content; `label` is the display text, `lang` is the standard i18n language code; first tab active by default, arrow-key navigation, language tabs sync automatically, remembers the selected label in localStorage |
 | `<QuestionCard label="题目原文">` | Question statement with rich-text, Markdown, image copy and standalone HTML download; actions include only the active language |
 | `<CopyBlock title="…" copyLabel="复制发给候选人">` | Copyable plain-text block; copy includes only the active tab |
 | `<TestingDownload label="下载测试数据包" />` | One-click zip download when `questions/<id>/testing/` has files |
@@ -64,28 +64,29 @@ Bilingual example:
 ```mdx
 <CopyBlock title="环境准备" copyLabel="复制发给候选人">
   <Tabs>
-    <Tab label="中文">面试前请准备好……</Tab>
-    <Tab label="English">Please prepare before the interview…</Tab>
+    <Tab label="中文" lang="zh">面试前请准备好……</Tab>
+    <Tab label="English" lang="en">Please prepare before the interview…</Tab>
   </Tabs>
 </CopyBlock>
 
 <QuestionCard label="题目原文">
   <Tabs>
-    <Tab label="中文">在这里写中文题目正文……</Tab>
-    <Tab label="English">Write the English statement here…</Tab>
+    <Tab label="中文" lang="zh">在这里写中文题目正文……</Tab>
+    <Tab label="English" lang="en">Write the English statement here…</Tab>
   </Tabs>
 </QuestionCard>
 ```
 
-Frontmatter for the example above:
+Frontmatter for the example above (keys are standard i18n language codes matching
+each `<Tab lang="…">`):
 
 ```yaml
 titleI18n:
-  中文: 中文标题
-  English: English title
+  zh: 中文标题
+  en: English title
 subtitleI18n:
-  中文: 中文副标题
-  English: English subtitle
+  zh: 中文副标题
+  en: English subtitle
 ```
 
 All language `<Tabs>` on a page switch together: tabs with the same label set
@@ -96,9 +97,10 @@ disable or `storageKey="…"` to customize the key. Single-language
 `<QuestionCard>` / `<CopyBlock>` without `<Tabs>` keeps working.
 
 Multilingual question statements must also declare `titleI18n` and `subtitleI18n`
-in frontmatter, keyed by the `<Tab label="…">` labels, so the hero and the
+in frontmatter, keyed by the `<Tab lang="…">` language codes, so the hero and the
 downloaded standalone HTML show the title and subtitle in the selected language.
-Missing translations fail `zhumoben check` and question loading. The HTML download
+Missing `lang` attributes or translations fail `zhumoben check` and question
+loading. The HTML download
 contains only the localized title, subtitle and active-language statement, with
 the page's CSS embedded and the same font links.
 

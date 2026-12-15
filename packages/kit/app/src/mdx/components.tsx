@@ -24,6 +24,7 @@ import {
   Info,
   XCircle,
 } from "react-feather";
+import { isLanguageCode, normalizeLanguageCode } from "../../../shared/i18n";
 import type { QuestionMeta, Scorecard } from "../../../shared/types";
 import {
   buildQuestionHtml,
@@ -71,6 +72,8 @@ function Duo({ children }: { children?: ReactNode }) {
 
 type TabProps = {
   label?: ReactNode;
+  /** Standard i18n language code, e.g. zh, en. The label stays the display text. */
+  lang?: string;
   children?: ReactNode;
 };
 
@@ -82,6 +85,12 @@ function tabLabelText(label: ReactNode): string | null {
   if (typeof label === "string") return label;
   if (typeof label === "number") return String(label);
   return null;
+}
+
+function tabLanguage(tab: ReactElement<TabProps> | undefined): string | null {
+  const raw = tab?.props.lang;
+  if (typeof raw !== "string" || !isLanguageCode(raw)) return null;
+  return normalizeLanguageCode(raw);
 }
 
 function Tabs({
@@ -133,14 +142,15 @@ function Tabs({
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const activeIndex = tabs.length === 0 ? -1 : Math.min(active, tabs.length - 1);
   const activeLabel = textLabels?.[activeIndex] ?? null;
+  const activeLanguage = activeIndex >= 0 ? tabLanguage(tabs[activeIndex]) : null;
   const { meta: questionMeta, setLanguage } = useContext(QuestionContext);
 
   useEffect(() => {
-    if (!questionMeta || !setLanguage || !activeLabel) return;
-    if (questionLanguages(questionMeta).includes(activeLabel)) {
-      setLanguage(activeLabel);
+    if (!questionMeta || !setLanguage || !activeLanguage) return;
+    if (questionLanguages(questionMeta).includes(activeLanguage)) {
+      setLanguage(activeLanguage);
     }
-  }, [activeLabel, questionMeta, setLanguage]);
+  }, [activeLanguage, questionMeta, setLanguage]);
 
   useEffect(() => {
     if (!resolvedStorageKey || !activeLabel) return;
@@ -240,6 +250,7 @@ function Tabs({
               role="tab"
               id={`${baseId}-tab-${index}`}
               className="tabs__tab"
+              data-lang={tabLanguage(tab) ?? undefined}
               aria-selected={selected}
               aria-controls={`${baseId}-panel-${index}`}
               tabIndex={selected ? 0 : -1}
@@ -344,13 +355,14 @@ function Q({
 const TABS_CONTROLS_SELECTOR = "[data-tabs-controls]";
 const TABS_INACTIVE_SELECTOR = '[data-tabs-panel][data-active="false"]';
 
-/** Label of the currently visible tab inside a rendered question body. */
-function activeTabLabel(root: HTMLElement): string | null {
+/** i18n language code of the currently visible tab inside a rendered question body. */
+function activeTabLanguage(root: HTMLElement): string | null {
   const selected = root.querySelector<HTMLElement>(
     '[role="tab"][aria-selected="true"]',
   );
-  const label = selected?.textContent?.trim();
-  return label || null;
+  const code = selected?.dataset.lang?.trim();
+  if (!code || !isLanguageCode(code)) return null;
+  return normalizeLanguageCode(code);
 }
 
 /** Remove tab controls (and any inactive panels) from a cloned copy target. */
@@ -665,7 +677,7 @@ function QuestionCard({
     const body = bodyRef.current;
     if (!body || !meta) return;
 
-    const activeLanguage = activeTabLabel(body) ?? language;
+    const activeLanguage = activeTabLanguage(body) ?? language;
     const clone = body.cloneNode(true) as HTMLElement;
     stripTabsControls(clone);
     const html = buildQuestionHtml({

@@ -3,9 +3,15 @@ import path from "node:path";
 import matter from "gray-matter";
 import GithubSlugger from "github-slugger";
 import { parseFrontmatter, parseScorecard } from "../schema.js";
+import {
+  isLanguageCode,
+  lookupLocalizedText,
+  normalizeLanguageCode,
+} from "../../shared/i18n.js";
 import type {
   Chapter,
   QuestionFrontmatter,
+  QuestionLanguageTab,
   QuestionMeta,
   QuestionTestingInfo,
   Scorecard,
@@ -91,6 +97,12 @@ export function toMeta(question: LoadedQuestion): QuestionMeta {
     id: question.id,
     tags: question.frontmatter.tags ?? [],
     chapters: question.chapters,
+    statementLanguages: questionStatementLanguageTabs(question.body).map((tab) => ({
+      label: tab.label,
+      ...(tab.lang && isLanguageCode(tab.lang)
+        ? { lang: normalizeLanguageCode(tab.lang) }
+        : {}),
+    })),
     scorecard: question.scorecard,
     testing: question.testing,
   };
@@ -105,9 +117,18 @@ export async function loadAllQuestions(cwd: string): Promise<LoadedQuestion[]> {
   return questions;
 }
 
-/** Language labels of the <Tab> elements inside the question's <QuestionCard>. */
-export function questionStatementLanguages(body: string): string[] {
-  const labels = new Set<string>();
+function tabAttr(attrs: string, name: string): string {
+  const re = new RegExp(
+    `(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|\\{\\s*["'\`]([^"'\`]*)["'\`]\\s*\\})`,
+  );
+  const match = re.exec(attrs);
+  return (match?.[1] ?? match?.[2] ?? match?.[3] ?? "").trim();
+}
+
+/** <Tab label="…" lang="…"> elements inside the question's <QuestionCard> blocks. */
+export function questionStatementLanguageTabs(body: string): QuestionLanguageTab[] {
+  const tabs: QuestionLanguageTab[] = [];
+  const seen = new Set<string>();
   const cardPattern = /<QuestionCard\b[^>]*>([\s\S]*?)<\/QuestionCard>/g;
   const tabPattern = /<Tab\b([^>]*)>/g;
   let card: RegExpExecArray | null;
@@ -116,29 +137,56 @@ export function questionStatementLanguages(body: string): string[] {
     let tab: RegExpExecArray | null;
     tabPattern.lastIndex = 0;
     while ((tab = tabPattern.exec(card[1])) !== null) {
-      const match =
-        /(?:^|\s)label\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*["'`]([^"'`]*)["'`]\s*\})/.exec(
-          tab[1],
-        );
-      const label = (match?.[1] ?? match?.[2] ?? match?.[3] ?? "").trim();
-      if (label) labels.add(label);
+      const label = tabAttr(tab[1], "label");
+      const lang = tabAttr(tab[1], "lang");
+      const key = `${label}\u0000${lang}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      tabs.push({ label, lang });
     }
   }
 
-  return [...labels];
+  return tabs;
 }
 
-/** A multilingual question statement requires localized title and subtitle for every language. */
+/** Normalized i18n language codes declared by <Tab lang="…"> in the question statement. */
+export function questionStatementLanguages(body: string): string[] {
+  const languages = new Set<string>();
+  for (const tab of questionStatementLanguageTabs(body)) {
+    if (tab.lang && isLanguageCode(tab.lang)) {
+      languages.add(normalizeLanguageCode(tab.lang));
+    }
+  }
+  return [...languages];
+}
+
+/** A multilingual question statement requires localized title and subtitle for every language code. */
 export function validateQuestionLanguages(frontmatter: QuestionFrontmatter, body: string): void {
-  const languages = questionStatementLanguages(body);
-  if (languages.length < 2) return;
+  const tabs = questionStatementLanguageTabs(body);
+  if (tabs.length < 2) return;
 
   const issues: string[] = [];
+  const languages = new Set<string>();
+
+  for (const tab of tabs) {
+    if (!tab.lang) {
+      issues.push(
+        `  · <Tab label="${tab.label}"> is missing lang="…" (e.g. lang="zh", lang="en")`,
+      );
+    } else if (!isLanguageCode(tab.lang)) {
+      issues.push(
+        `  · <Tab label="${tab.label}"> has invalid lang="${tab.lang}" (use a code such as "zh" or "en")`,
+      );
+    } else {
+      languages.add(normalizeLanguageCode(tab.lang));
+    }
+  }
+
   for (const language of languages) {
-    if (!frontmatter.titleI18n?.[language]?.trim()) {
+    if (!lookupLocalizedText(frontmatter.titleI18n, language)?.trim()) {
       issues.push(`  · missing titleI18n["${language}"]`);
     }
-    if (!frontmatter.subtitleI18n?.[language]?.trim()) {
+    if (!lookupLocalizedText(frontmatter.subtitleI18n, language)?.trim()) {
       issues.push(`  · missing subtitleI18n["${language}"]`);
     }
   }
@@ -146,8 +194,8 @@ export function validateQuestionLanguages(frontmatter: QuestionFrontmatter, body
 
   throw new Error(
     `invalid question frontmatter:\n` +
-      `  question statement uses languages ${languages.map((label) => `"${label}"`).join(", ")}, ` +
-      `but localized title/subtitle data is incomplete:\n${issues.join("\n")}`,
+      `  question statement uses languages ${[...languages].map((code) => `"${code}"`).join(", ") || "(unknown)"}, ` +
+      `but language metadata is incomplete:\n${issues.join("\n")}`,
   );
 }
 
