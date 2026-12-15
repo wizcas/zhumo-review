@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/wizcas/zhumo-review/compare/v0.3.0...v0.4.0) (2026-12-15)
+
+
+### Features
+
+* **ui:** group questions by role and add project links ([#22](https://github.com/wizcas/zhumo-review/issues/22)) ([f718b13](https://github.com/wizcas/zhumo-review/commit/f718b138f30c923877c3853845d4904ce10e8a64))
+
 ## [0.3.0](https://github.com/wizcas/zhumo-review/compare/v0.2.0...v0.3.0) (2026-12-15)
 
 
