@@ -4,6 +4,7 @@ import { groupQuestionsByRole } from "../../../shared/roles";
 import type { QuestionMeta, RecordSummary } from "../../../shared/types";
 import { api } from "../lib/api";
 import { questionHref } from "../lib/router";
+import { Tag } from "../components/Tag";
 
 export function HomePage({
   questions,
@@ -109,6 +110,13 @@ export function HomePage({
                           {question.subtitle && (
                             <span className="role-question__sub">
                               {question.subtitle}
+                            </span>
+                          )}
+                          {question.tags.length > 0 && (
+                            <span className="role-question__tags">
+                              {question.tags.map((tag) => (
+                                <Tag key={tag} name={tag} />
+                              ))}
                             </span>
                           )}
                         </span>

@@ -1309,6 +1309,7 @@ table.rtable tbody tr:hover td { background: #fafbfc; }
 .role-question__main { min-width: 0; flex: 1; }
 .role-question__title { display: block; font-family: var(--font-serif); font-size: 15.5px; color: var(--ink); }
 .role-question__sub { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
+.role-question__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
 .role-question__meta { flex: none; font: 400 10px/1.5 var(--font-mono); color: var(--ink-3); white-space: nowrap; }
 .role-question__arrow { flex: none; color: var(--ink-3); transition: color .15s, transform .15s; }
 .role-question:hover .role-question__arrow { color: var(--zhu); transform: translateX(2px); }
