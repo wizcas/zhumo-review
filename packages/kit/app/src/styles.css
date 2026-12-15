@@ -730,6 +730,14 @@ details.qa[open] summary .chev { transform: rotate(90deg); }
 .timer__set input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .timer__set input:focus { outline: none; border-color: var(--accent-glow); }
 .timer__set input:disabled { opacity: .45; }
+.timer__reset {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 0; border: none; background: transparent;
+  color: rgb(232 238 242 / .58); font: inherit; cursor: pointer;
+  transition: color .15s;
+}
+.timer__reset:hover { color: #e8eef2; }
+.timer__reset:disabled { opacity: .4; cursor: default; }
 .timer__state { margin-left: auto; letter-spacing: .08em; text-transform: uppercase; }
 
 .dock__body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 12px 16px 18px; }
