@@ -3,6 +3,7 @@ import { questions as questionEntries } from "virtual:zhumo/questions";
 import { config } from "virtual:zhumo/config";
 import { PRODUCT_NAME } from "../../shared/brand";
 import type { RecordSummary } from "../../shared/types";
+import { Footer } from "./components/Footer";
 import { TopBar } from "./components/TopBar";
 import { ScoreDock } from "./components/ScoreDock";
 import { api } from "./lib/api";
@@ -147,6 +148,7 @@ export function App() {
               <p className="page__desc">没有找到 id 为 “{route.id}” 的题目。</p>
             </div>
           ))}
+        <Footer title={config.title ?? PRODUCT_NAME} />
       </div>
 
       {route.name === "question" && entry && (

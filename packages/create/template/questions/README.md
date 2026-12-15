@@ -2,7 +2,7 @@
 
 每个子目录是一道题：
 
-- `question.mdx` — frontmatter（标题、副标题、`titleI18n` / `subtitleI18n` 多语言标题、难度、标签…）+ 正文
+- `question.mdx` — frontmatter（标题、副标题、`titleI18n` / `subtitleI18n` 多语言标题、`role` 岗位、难度、标签…）+ 正文
 - `scorecard.json` — 评分维度、分值、档位，以及可选的现场记录（`observations`）和手动记录字段（`recordFields`）
 - `testing/` — 可选；放测试数据文件，题目页会出现「下载测试数据包」按钮
 

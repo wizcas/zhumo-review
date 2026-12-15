@@ -79,6 +79,7 @@ titleI18n:
 subtitleI18n:
   zh: 并发控制与 Promise 队列
   en: Concurrency Control and Promise Queues
+role: 后端工程师
 level: L3
 levelLabel: 中级
 duration: 30 min
@@ -105,6 +106,11 @@ summary: 30 分钟实现一个并发上限为 2 的异步调度器。
   <Step time="00:00 – 04:00" title="澄清与建模">…</Step>
 </Timeline>
 ```
+
+`role` is optional and free-form; each question belongs to at most one role.
+Questions without a role are grouped under 「未分类」. The home page lists
+questions by role first and shows recent scoring records below as secondary
+content.
 
 ### `scorecard.json`
 ```json
@@ -165,6 +171,7 @@ there.
 ```ts
 export default {
   title: "朱墨本",
+  repoUrl: "https://github.com/acme/my-interviews", // 顶栏项目仓库链接
   port: 5900,      // release build (`zhumo serve`)
   devPort: 5901,   // dev server (`zhumo dev`)
   tags: {
@@ -173,6 +180,12 @@ export default {
   },
 };
 ```
+
+`repoUrl` adds a project repository link to the top bar. It must be a valid
+`http(s)` URL; when omitted or empty, the link is not rendered. A GitHub URL
+shows the GitHub icon with the `owner/repo` name in its tooltip, other URLs use
+a generic link icon. The page footer shows the project copyright and a link
+attributed to the Zhumo Review engine.
 
 `label` replaces the raw tag text in the UI; `color` is one of
 `accent | amber | gray | red` and defaults to `gray`.

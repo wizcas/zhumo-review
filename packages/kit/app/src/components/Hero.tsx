@@ -1,4 +1,5 @@
 import { FileText, List } from "react-feather";
+import { roleOf } from "../../../shared/roles";
 import type { Band, QuestionMeta } from "../../../shared/types";
 import { questionHref } from "../lib/router";
 import { useScoreMark } from "../lib/score-mark";
@@ -140,12 +141,16 @@ export function QuestionHero({
         </div>
 
         <div className="hero__meta">
+          <span>
+            <b>{roleOf(question)}</b>
+          </span>
+          <span className="dot" />
           {question.duration && (
             <span>
               <b>{question.duration}</b>
             </span>
           )}
-          <span className="dot" />
+          {question.duration && <span className="dot" />}
           <span>
             <b>{question.scorecard.max}</b> 分
           </span>

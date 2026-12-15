@@ -220,6 +220,7 @@ async function init(cwd: string): Promise<void> {
       configFile,
       `export default {
   title: "Interview Kit",
+  // repoUrl: "https://github.com/<you>/<repo>",
   port: 5900,
   devPort: 5901,
   // tags: { react: { color: "accent" } },

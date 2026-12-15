@@ -80,6 +80,7 @@ describe("question scaffold templates", () => {
     );
     expect(question).toContain("<TestingDownload");
     expect(question).toContain("<Rubric />");
+    expect(question).toMatch(/^role: 未分类$/m);
   });
 
   it("ships localized title and subtitle frontmatter for every statement language", () => {

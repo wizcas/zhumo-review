@@ -1,5 +1,10 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, Info, Plus, Search } from "react-feather";
+import {
+  groupQuestionsByRole,
+  roleOf,
+  UNCATEGORIZED_ROLE,
+} from "../../../shared/roles";
 import type { QuestionMeta, RecordSummary } from "../../../shared/types";
 import { questionHref } from "../lib/router";
 import { Tag } from "../components/Tag";
@@ -13,9 +18,18 @@ export function BankPage({
   records: RecordSummary[];
   onNavigate: (hash: string) => void;
 }) {
+  const [role, setRole] = useState<string | null>(null);
   const [tag, setTag] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [hint, setHint] = useState(false);
+
+  const roleCounts = useMemo(
+    () =>
+      groupQuestionsByRole(questions).map(
+        (group) => [group.role, group.questions.length] as const,
+      ),
+    [questions],
+  );
 
   const tagCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -38,6 +52,7 @@ export function BankPage({
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return questions.filter((question) => {
+      if (role && roleOf(question) !== role) return false;
       if (tag && !question.tags.includes(tag)) return false;
       if (!needle) return true;
       return [
@@ -45,12 +60,13 @@ export function BankPage({
         question.subtitle,
         question.summary,
         question.stack,
+        roleOf(question),
         ...question.tags,
       ]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(needle));
     });
-  }, [questions, tag, query]);
+  }, [questions, role, tag, query]);
 
   return (
     <div className="page">
@@ -58,7 +74,8 @@ export function BankPage({
         <div>
           <h1 className="page__title">题库</h1>
           <p className="page__desc">
-            {questions.length} 道题 · {tagCounts.length} 个标签
+            {questions.length} 道题 · {roleCounts.length} 个岗位 ·{" "}
+            {tagCounts.length} 个标签
           </p>
         </div>
         <button
@@ -93,29 +110,57 @@ export function BankPage({
           <Search size={13} strokeWidth={1.8} aria-hidden="true" />
           <input
             type="text"
-            placeholder="搜索题目、标签、技术栈…"
+            placeholder="搜索题目、岗位、标签、技术栈…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <div className="chips">
-          <button
-            type="button"
-            className={`chip${tag === null ? " is-on" : ""}`}
-            onClick={() => setTag(null)}
-          >
-            全部 <span className="n">{questions.length}</span>
-          </button>
-          {tagCounts.map(([name, count]) => (
+      </div>
+
+      <div className="filters">
+        <div className="filter-row">
+          <span className="filter-label">岗位</span>
+          <div className="chips">
             <button
-              key={name}
               type="button"
-              className={`chip${tag === name ? " is-on" : ""}`}
-              onClick={() => setTag(tag === name ? null : name)}
+              className={`chip${role === null ? " is-on" : ""}`}
+              onClick={() => setRole(null)}
             >
-              {name} <span className="n">{count}</span>
+              全部 <span className="n">{questions.length}</span>
             </button>
-          ))}
+            {roleCounts.map(([name, count]) => (
+              <button
+                key={name}
+                type="button"
+                className={`chip${role === name ? " is-on" : ""}`}
+                onClick={() => setRole(role === name ? null : name)}
+              >
+                {name} <span className="n">{count}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="filter-row">
+          <span className="filter-label">标签</span>
+          <div className="chips">
+            <button
+              type="button"
+              className={`chip${tag === null ? " is-on" : ""}`}
+              onClick={() => setTag(null)}
+            >
+              全部 <span className="n">{questions.length}</span>
+            </button>
+            {tagCounts.map(([name, count]) => (
+              <button
+                key={name}
+                type="button"
+                className={`chip${tag === name ? " is-on" : ""}`}
+                onClick={() => setTag(tag === name ? null : name)}
+              >
+                {name} <span className="n">{count}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -125,6 +170,7 @@ export function BankPage({
         <div className="qlist">
           {filtered.map((question) => {
             const count = countsByQuestion.get(question.id) ?? 0;
+            const questionRole = roleOf(question);
             return (
               <button
                 key={question.id}
@@ -133,7 +179,14 @@ export function BankPage({
                 onClick={() => onNavigate(questionHref(question.id))}
               >
                 <div>
-                  <div className="qrow__title">{question.title}</div>
+                  <div className="qrow__top">
+                    <div className="qrow__title">{question.title}</div>
+                    <span
+                      className={`role-pill${questionRole === UNCATEGORIZED_ROLE ? " is-muted" : ""}`}
+                    >
+                      {questionRole}
+                    </span>
+                  </div>
                   {question.subtitle && (
                     <div className="qrow__sub">{question.subtitle}</div>
                   )}

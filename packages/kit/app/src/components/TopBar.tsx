@@ -1,6 +1,6 @@
-import { BookOpen, FileText, GitHub, Home } from "react-feather";
-import { PRODUCT_HOMEPAGE } from "../../../shared/brand";
+import { BookOpen, FileText, GitHub, Home, Link } from "react-feather";
 import type { QuestionMeta, RecordSummary } from "../../../shared/types";
+import { kitConfig } from "../lib/config";
 import type { Route } from "../lib/router";
 import { GlobalSearch } from "./GlobalSearch";
 
@@ -14,6 +14,26 @@ const ITEMS: Array<{
   { key: "bank", label: "题库", hash: "#/bank", Icon: BookOpen },
   { key: "records", label: "评分记录", hash: "#/records", Icon: FileText },
 ];
+
+function getRepoLink(raw?: string) {
+  if (!raw) return null;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  if (host === "github.com") {
+    const [owner, repo] = url.pathname.split("/").filter(Boolean);
+    const name = owner && repo ? `${owner}/${repo.replace(/\.git$/, "")}` : "";
+    const title = name ? `GitHub 仓库 · ${name}` : "GitHub 仓库";
+    return { href: raw, Icon: GitHub, title };
+  }
+
+  return { href: raw, Icon: Link, title: "项目仓库" };
+}
 
 export function TopBar({
   route,
@@ -31,6 +51,8 @@ export function TopBar({
   records: RecordSummary[];
 }) {
   const active = route.name === "question" ? "bank" : route.name;
+  const repo = getRepoLink(kitConfig.repoUrl);
+  const RepoIcon = repo?.Icon;
 
   return (
     <header className="topbar">
@@ -87,16 +109,18 @@ export function TopBar({
           <i />
           本地 · {saved ?? "自动保存"}
         </span>
-        <a
-          className="repo-link"
-          href={PRODUCT_HOMEPAGE}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub 仓库"
-          title="GitHub 仓库"
-        >
-          <GitHub size={16} strokeWidth={1.8} aria-hidden="true" />
-        </a>
+        {repo && RepoIcon && (
+          <a
+            className="repo-link"
+            href={repo.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={repo.title}
+            title={repo.title}
+          >
+            <RepoIcon size={16} strokeWidth={1.8} aria-hidden="true" />
+          </a>
+        )}
       </div>
     </header>
   );
