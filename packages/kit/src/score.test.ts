@@ -52,21 +52,25 @@ function record(overrides: Partial<ScoreRecord> = {}): ScoreRecord {
 
 describe("recordIdFor", () => {
   it("derives the id from date, time and candidate", () => {
-    expect(recordIdFor({ date: "2026-11-14", time: "14:30", candidate: "张三" })).toBe(
-      "2026-11-14.1430.张三",
-    );
+    expect(
+      recordIdFor({ date: "2026-11-14", time: "14:30", candidate: "张三" }),
+    ).toBe("2026-11-14.1430.张三");
   });
 
   it("never produces a colon in the filename", () => {
-    const id = recordIdFor({ date: "2026-01-02", time: "09:05", candidate: "A" });
+    const id = recordIdFor({
+      date: "2026-01-02",
+      time: "09:05",
+      candidate: "A",
+    });
     expect(id).not.toContain(":");
     expect(id).toBe("2026-01-02.0905.A");
   });
 
   it("falls back to 未命名 when the candidate is empty", () => {
-    expect(recordIdFor({ date: "2026-01-02", time: "09:05", candidate: "  " })).toBe(
-      "2026-01-02.0905.未命名",
-    );
+    expect(
+      recordIdFor({ date: "2026-01-02", time: "09:05", candidate: "  " }),
+    ).toBe("2026-01-02.0905.未命名");
   });
 
   it("strips characters that are illegal on Windows", () => {
@@ -121,7 +125,13 @@ describe("scorecard validation", () => {
   });
 
   it("rejects items that do not add up", () => {
-    const broken = { ...card, max: 100, groups: [{ id: "g", title: "G", items: [{ id: "a", label: "A", max: 10 }] }] };
+    const broken = {
+      ...card,
+      max: 100,
+      groups: [
+        { id: "g", title: "G", items: [{ id: "a", label: "A", max: 10 }] },
+      ],
+    };
     expect(() => parseScorecard(broken)).toThrow(/add up/);
   });
 
@@ -140,7 +150,14 @@ describe("scorecard validation", () => {
     const broken = {
       ...card,
       groups: [
-        { id: "g", title: "G", items: [{ id: "a", label: "A", max: 50 }, { id: "a", label: "A2", max: 50 }] },
+        {
+          id: "g",
+          title: "G",
+          items: [
+            { id: "a", label: "A", max: 50 },
+            { id: "a", label: "A2", max: 50 },
+          ],
+        },
       ],
     };
     expect(() => parseScorecard(broken)).toThrow(/duplicate/);
@@ -173,7 +190,11 @@ describe("scorecard validation", () => {
     const broken = {
       ...card,
       observations: [
-        { id: "obs", title: "Obs", items: [{ id: "a", label: "重复的观察项" }] },
+        {
+          id: "obs",
+          title: "Obs",
+          items: [{ id: "a", label: "重复的观察项" }],
+        },
       ],
     };
     expect(() => parseScorecard(broken)).toThrow(/duplicate/);

@@ -41,13 +41,16 @@ export interface ExportResult {
 /** Approximate rendered width (px) of a label at the table's 13px size, plus cell padding. */
 export function labelColumnWidth(labels: string[]): number {
   const padding = 26;
-  const widest = Math.max(0, ...labels.map((label) => {
-    let width = 0;
-    for (const char of label) {
-      width += (char.codePointAt(0) ?? 0) > 0xff ? 13 : 7;
-    }
-    return width;
-  }));
+  const widest = Math.max(
+    0,
+    ...labels.map((label) => {
+      let width = 0;
+      for (const char of label) {
+        width += (char.codePointAt(0) ?? 0) > 0xff ? 13 : 7;
+      }
+      return width;
+    }),
+  );
   return Math.ceil(widest + padding);
 }
 
@@ -66,7 +69,12 @@ export function renderExport(
   if (format === "json") {
     return {
       filename: `${id}.json`,
-      content: JSON.stringify({ ...record, total, max, band: band?.label ?? null }, null, 2) + "\n",
+      content:
+        JSON.stringify(
+          { ...record, total, max, band: band?.label ?? null },
+          null,
+          2,
+        ) + "\n",
       mime: "application/json",
     };
   }
@@ -74,7 +82,10 @@ export function renderExport(
   const file = `scorecard.${format}.hbs`;
   const override = path.resolve(cwd, templatesDir, file);
   const builtin = path.join(TEMPLATE_ROOT, file);
-  const source = fs.readFileSync(fs.existsSync(override) ? override : builtin, "utf8");
+  const source = fs.readFileSync(
+    fs.existsSync(override) ? override : builtin,
+    "utf8",
+  );
 
   const template = Handlebars.compile(source, { noEscape: format === "md" });
 
@@ -93,7 +104,10 @@ export function renderExport(
     }),
   );
 
-  const dimensionWidth = labelColumnWidth([...rows.map((row) => row.label), "维度"]);
+  const dimensionWidth = labelColumnWidth([
+    ...rows.map((row) => row.label),
+    "维度",
+  ]);
 
   const observationGroups = (card.observations ?? [])
     .map((group) => ({
@@ -101,7 +115,11 @@ export function renderExport(
       title: group.title,
       items: group.items
         .filter((item) => record.checks?.[item.id] === true)
-        .map((item) => ({ id: item.id, label: item.label, negative: Boolean(item.negative) })),
+        .map((item) => ({
+          id: item.id,
+          label: item.label,
+          negative: Boolean(item.negative),
+        })),
     }))
     .filter((group) => group.items.length > 0);
 

@@ -134,24 +134,27 @@ export const scorecardSchema = z
     }
   });
 
-const localizedTextSchema = z.record(z.string(), z.string()).superRefine((map, ctx) => {
-  for (const [key, value] of Object.entries(map)) {
-    if (!isLanguageCode(key)) {
-      ctx.addIssue({
-        code: "custom",
-        path: [key],
-        message: 'language key must be a standard i18n code such as "zh" or "en"',
-      });
+const localizedTextSchema = z
+  .record(z.string(), z.string())
+  .superRefine((map, ctx) => {
+    for (const [key, value] of Object.entries(map)) {
+      if (!isLanguageCode(key)) {
+        ctx.addIssue({
+          code: "custom",
+          path: [key],
+          message:
+            'language key must be a standard i18n code such as "zh" or "en"',
+        });
+      }
+      if (value.trim().length === 0) {
+        ctx.addIssue({
+          code: "custom",
+          path: [key],
+          message: "translation must not be empty",
+        });
+      }
     }
-    if (value.trim().length === 0) {
-      ctx.addIssue({
-        code: "custom",
-        path: [key],
-        message: "translation must not be empty",
-      });
-    }
-  }
-});
+  });
 
 export const frontmatterSchema = z.object({
   title: z.string().min(1),
@@ -173,18 +176,24 @@ export function parseScorecard(raw: unknown): Scorecard {
   const result = scorecardSchema.safeParse(raw);
   if (!result.success) {
     const detail = result.error.issues
-      .map((issue) => `  · ${issue.path.join(".") || "(root)"}: ${issue.message}`)
+      .map(
+        (issue) => `  · ${issue.path.join(".") || "(root)"}: ${issue.message}`,
+      )
       .join("\n");
     throw new Error(`invalid scorecard:\n${detail}`);
   }
   return result.data as Scorecard;
 }
 
-export function parseFrontmatter(raw: unknown): z.infer<typeof frontmatterSchema> {
+export function parseFrontmatter(
+  raw: unknown,
+): z.infer<typeof frontmatterSchema> {
   const result = frontmatterSchema.safeParse(raw);
   if (!result.success) {
     const detail = result.error.issues
-      .map((issue) => `  · ${issue.path.join(".") || "(root)"}: ${issue.message}`)
+      .map(
+        (issue) => `  · ${issue.path.join(".") || "(root)"}: ${issue.message}`,
+      )
       .join("\n");
     throw new Error(`invalid question frontmatter:\n${detail}`);
   }

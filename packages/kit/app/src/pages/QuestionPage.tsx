@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import type { QuestionMeta } from "../../../shared/types";
 import { api } from "../lib/api";
 import { localizedQuestionText, questionLanguages } from "../lib/question-html";
@@ -15,13 +22,17 @@ export interface QuestionEntry {
   }>;
 }
 
-function initialLanguage(meta: QuestionMeta, languages: string[]): string | null {
+function initialLanguage(
+  meta: QuestionMeta,
+  languages: string[],
+): string | null {
   const tabs = meta.statementLanguages ?? [];
   const tabLabels = tabs.map((tab) => tab.label).filter(Boolean);
   const storedLabel = readStoredTabLabel(tabLabels);
   if (storedLabel) {
     const matched = tabs.find(
-      (tab) => tab.label === storedLabel && tab.lang && languages.includes(tab.lang),
+      (tab) =>
+        tab.label === storedLabel && tab.lang && languages.includes(tab.lang),
     );
     if (matched?.lang) return matched.lang;
   }
@@ -78,7 +89,11 @@ export function QuestionPage({
   useEffect(() => {
     api
       .records()
-      .then((list) => setRecordCount(list.filter((item) => item.questionId === entry.meta.id).length))
+      .then((list) =>
+        setRecordCount(
+          list.filter((item) => item.questionId === entry.meta.id).length,
+        ),
+      )
       .catch(() => setRecordCount(0));
   }, [entry.meta.id]);
 

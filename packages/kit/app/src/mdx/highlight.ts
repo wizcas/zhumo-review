@@ -1,14 +1,63 @@
 const KEYWORDS = new Set([
-  "import", "export", "from", "default", "function", "return", "const", "let", "var",
-  "interface", "type", "extends", "implements", "case", "switch", "break", "if", "else",
-  "new", "as", "satisfies", "readonly", "void", "null", "undefined", "true", "false",
-  "for", "of", "in", "throw", "try", "catch", "await", "async", "typeof", "keyof",
-  "class", "this", "delete", "instanceof", "enum", "namespace", "declare", "abstract",
-  "public", "private", "protected", "static", "get", "set", "yield",
+  "import",
+  "export",
+  "from",
+  "default",
+  "function",
+  "return",
+  "const",
+  "let",
+  "var",
+  "interface",
+  "type",
+  "extends",
+  "implements",
+  "case",
+  "switch",
+  "break",
+  "if",
+  "else",
+  "new",
+  "as",
+  "satisfies",
+  "readonly",
+  "void",
+  "null",
+  "undefined",
+  "true",
+  "false",
+  "for",
+  "of",
+  "in",
+  "throw",
+  "try",
+  "catch",
+  "await",
+  "async",
+  "typeof",
+  "keyof",
+  "class",
+  "this",
+  "delete",
+  "instanceof",
+  "enum",
+  "namespace",
+  "declare",
+  "abstract",
+  "public",
+  "private",
+  "protected",
+  "static",
+  "get",
+  "set",
+  "yield",
 ]);
 
 function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 const TOKEN_RE =
@@ -40,7 +89,10 @@ export function highlight(code: string): string {
 
       if (KEYWORDS.has(word)) {
         className = "tok-kw";
-      } else if (!looksGeneric && (before === "<" || (before === "/" && before2 === "<"))) {
+      } else if (
+        !looksGeneric &&
+        (before === "<" || (before === "/" && before2 === "<"))
+      ) {
         className = "tok-tag";
       } else if (/^[A-Z]/.test(word)) {
         className = "tok-typ";

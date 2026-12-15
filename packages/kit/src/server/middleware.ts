@@ -8,7 +8,11 @@ import {
 import { loadAllQuestions, loadQuestion, toMeta } from "./questions.js";
 import { renderExport } from "./export.js";
 import { collectTestingEntries, createZip } from "./testing.js";
-import type { ExportFormat, KitConfig, ScoreRecord } from "../../shared/types.js";
+import type {
+  ExportFormat,
+  KitConfig,
+  ScoreRecord,
+} from "../../shared/types.js";
 
 type Next = (error?: unknown) => void;
 
@@ -27,7 +31,10 @@ function send(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
-export function createApiMiddleware(options: { cwd: string; config: KitConfig }) {
+export function createApiMiddleware(options: {
+  cwd: string;
+  config: KitConfig;
+}) {
   const { cwd, config } = options;
 
   return async function middleware(
@@ -63,7 +70,10 @@ export function createApiMiddleware(options: { cwd: string; config: KitConfig })
       }
 
       if (route === "/__kit/api/records" && req.method === "PUT") {
-        const body = (await readBody(req)) as { id?: string | null; record: ScoreRecord };
+        const body = (await readBody(req)) as {
+          id?: string | null;
+          record: ScoreRecord;
+        };
         if (!body?.record) {
           send(res, 400, { error: "missing record" });
           return;
@@ -73,7 +83,8 @@ export function createApiMiddleware(options: { cwd: string; config: KitConfig })
         return;
       }
 
-      const testingMatch = /^\/__kit\/api\/questions\/([^/]+)\/testing\.zip$/.exec(route);
+      const testingMatch =
+        /^\/__kit\/api\/questions\/([^/]+)\/testing\.zip$/.exec(route);
       if (testingMatch && req.method === "GET") {
         const id = decodeURIComponent(testingMatch[1]);
         const question = await loadQuestion(cwd, id);
@@ -108,7 +119,10 @@ export function createApiMiddleware(options: { cwd: string; config: KitConfig })
       }
 
       if (route === "/__kit/api/export" && req.method === "POST") {
-        const body = (await readBody(req)) as { id: string; format: ExportFormat };
+        const body = (await readBody(req)) as {
+          id: string;
+          format: ExportFormat;
+        };
         const record = await readRecord(cwd, body.id);
         const question = await loadQuestion(cwd, record.questionId);
         const result = renderExport(

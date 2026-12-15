@@ -40,7 +40,10 @@ describe("record normalization", () => {
     const cwd = tempDir();
     const result = await writeRecord(cwd, null, base);
     const file = path.join(cwd, "records", `${result.id}.json`);
-    const raw = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+    const raw = JSON.parse(fs.readFileSync(file, "utf8")) as Record<
+      string,
+      unknown
+    >;
     delete raw.checks;
     delete raw.manual;
     fs.writeFileSync(file, JSON.stringify(raw), "utf8");

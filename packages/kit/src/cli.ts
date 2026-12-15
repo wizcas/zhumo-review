@@ -11,7 +11,11 @@ import { createServer, build as viteBuild, preview as vitePreview } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { loadConfig } from "./server/config.js";
-import { loadAllQuestions, loadQuestion, listQuestionIds } from "./server/questions.js";
+import {
+  loadAllQuestions,
+  loadQuestion,
+  listQuestionIds,
+} from "./server/questions.js";
 import { zhumoben } from "./plugin.js";
 
 const pkgRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -97,7 +101,9 @@ async function main(): Promise<void> {
 
 async function dev(cwd: string, args: string[]): Promise<void> {
   if (!fs.existsSync(appRoot)) {
-    throw new Error(`app assets are missing at ${appRoot}; the package is broken`);
+    throw new Error(
+      `app assets are missing at ${appRoot}; the package is broken`,
+    );
   }
 
   const config = await loadConfig(cwd);
@@ -247,17 +253,24 @@ async function init(cwd: string): Promise<void> {
   const gitkeep = path.join(records, ".gitkeep");
   if (!fs.existsSync(gitkeep)) fs.writeFileSync(gitkeep, "", "utf8");
 
-  console.log(`\n  zhumoben initialised in ${cwd}\n` + `  next: npx zhumoben dev\n`);
+  console.log(
+    `\n  zhumoben initialised in ${cwd}\n` + `  next: npx zhumoben dev\n`,
+  );
 }
 
 function renderQuestionTemplate(file: string, id: string): string {
-  const source = fs.readFileSync(path.join(templatesRoot, "question", file), "utf8");
+  const source = fs.readFileSync(
+    path.join(templatesRoot, "question", file),
+    "utf8",
+  );
   return Handlebars.compile(source, { noEscape: true })({ id });
 }
 
 async function newQuestion(cwd: string, id: string): Promise<void> {
   if (!/^[a-zA-Z0-9._-]+$/.test(id)) {
-    throw new Error("question id may only contain letters, digits, dot, dash and underscore");
+    throw new Error(
+      "question id may only contain letters, digits, dot, dash and underscore",
+    );
   }
   const dir = path.join(cwd, "questions", id);
   if (fs.existsSync(dir)) {
@@ -310,7 +323,9 @@ async function check(cwd: string, onlyId?: string): Promise<void> {
       console.log(`  ok    questions/${id}${testing}`);
     } catch (error) {
       failed += 1;
-      console.error(`  fail  questions/${id}\n        ${(error as Error).message}`);
+      console.error(
+        `  fail  questions/${id}\n        ${(error as Error).message}`,
+      );
     }
   }
 

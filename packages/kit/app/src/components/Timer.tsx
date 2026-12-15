@@ -36,12 +36,20 @@ export function Timer() {
   };
 
   const done = remain === 0;
-  const state = running ? "计时中" : done ? "已结束" : remain === total ? "就绪" : "已暂停";
+  const state = running
+    ? "计时中"
+    : done
+      ? "已结束"
+      : remain === total
+        ? "就绪"
+        : "已暂停";
 
   return (
     <div className="timer">
       <div className="timer__main">
-        <div className={`timer__clock${done ? " is-over" : ""}`}>{format(remain)}</div>
+        <div className={`timer__clock${done ? " is-over" : ""}`}>
+          {format(remain)}
+        </div>
         <div className="timer__btns">
           <button
             type="button"
@@ -62,7 +70,12 @@ export function Timer() {
               <Play size={13} strokeWidth={1.8} />
             )}
           </button>
-          <button type="button" className="icobtn" aria-label="复位" onClick={reset}>
+          <button
+            type="button"
+            className="icobtn"
+            aria-label="复位"
+            onClick={reset}
+          >
             <RotateCcw size={13} strokeWidth={1.8} />
           </button>
         </div>
@@ -84,7 +97,10 @@ export function Timer() {
           value={minutes}
           disabled={running}
           onChange={(event) => {
-            const next = Math.max(1, Math.min(180, Number(event.target.value) || 30));
+            const next = Math.max(
+              1,
+              Math.min(180, Number(event.target.value) || 30),
+            );
             setMinutes(next);
             setTotal(next * 60);
             setRemain(next * 60);

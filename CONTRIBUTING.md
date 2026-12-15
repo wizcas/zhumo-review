@@ -23,8 +23,11 @@ Useful commands:
 
 ```bash
 pnpm typecheck    # tsc --noEmit across the workspace
-pnpm test         # vitest
-pnpm build        # bundles packages/kit into dist/
+pnpm lint         # ESLint across the workspace
+pnpm format:check # Prettier check
+pnpm test         # vitest in packages/kit and packages/create
+pnpm build        # bundles both packages into dist/
+pnpm verify       # everything CI runs: typecheck, lint, format, tests, build, pack and CLI e2e
 ```
 
 ## Project layout

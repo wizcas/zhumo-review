@@ -69,9 +69,13 @@ describe("export templates", () => {
     expect(out.content).toContain("## 📊 评分明细");
     expect(out.content).not.toContain("| ---");
     expect(out.content).toContain("结构清晰");
-    expect(out.content).toContain("[朱墨本](https://github.com/zhumoben/zhumoben)");
+    expect(out.content).toContain(
+      "[朱墨本](https://github.com/zhumoben/zhumoben)",
+    );
     expect(out.content).not.toContain("记录文件");
-    expect(out.content).toMatch(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC[+-]\d{2}:\d{2}/);
+    expect(out.content).toMatch(
+      /\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC[+-]\d{2}:\d{2}/,
+    );
   });
 
   it("renders the built-in html template with the score", () => {
@@ -81,18 +85,28 @@ describe("export templates", () => {
     expect(out.content).toContain("86");
     expect(out.content).toContain("动态渲染");
     expect(out.content).toContain("朱墨本");
-    expect(out.content).toContain('href="https://github.com/zhumoben/zhumoben"');
+    expect(out.content).toContain(
+      'href="https://github.com/zhumoben/zhumoben"',
+    );
     expect(out.content).toContain('target="_blank"');
     expect(out.content).toContain('class="col-dim"');
     expect(out.content).toMatch(/width:min\(\d+px, 40%\)/);
-    expect(out.content).toMatch(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC[+-]\d{2}:\d{2}/);
+    expect(out.content).toMatch(
+      /\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC[+-]\d{2}:\d{2}/,
+    );
   });
 
   it("renders notes as markdown in html and keeps raw markdown in md", () => {
     const withMarkdown: ScoreRecord = {
       ...record,
-      scores: { render: { score: 86, note: "**一次 map**\n\n- 缺少缓存\n- 未处理卸载" } },
-      notes: { pros: "**结构清晰**", cons: "- 缺少校验", questions: "`tsc` 跑过吗" },
+      scores: {
+        render: { score: 86, note: "**一次 map**\n\n- 缺少缓存\n- 未处理卸载" },
+      },
+      notes: {
+        pros: "**结构清晰**",
+        cons: "- 缺少校验",
+        questions: "`tsc` 跑过吗",
+      },
     };
 
     const html = renderExport("html", withMarkdown, question, tempDir());
@@ -109,7 +123,9 @@ describe("export templates", () => {
   it("keeps multi-line notes as prose in markdown", () => {
     const withLines: ScoreRecord = {
       ...record,
-      scores: { render: { score: 86, note: "第一行\n第二行 | 带竖线\n- 列表项" } },
+      scores: {
+        render: { score: 86, note: "第一行\n第二行 | 带竖线\n- 列表项" },
+      },
     };
 
     const md = renderExport("md", withLines, question, tempDir());
@@ -145,7 +161,11 @@ describe("export templates", () => {
 
   it("exports json with the computed total and band", () => {
     const out = renderExport("json", record, question, tempDir());
-    const parsed = JSON.parse(out.content) as { total: number; max: number; band: string };
+    const parsed = JSON.parse(out.content) as {
+      total: number;
+      max: number;
+      band: string;
+    };
     expect(out.filename).toBe("2026-11-14.1430.张三.json");
     expect(parsed.total).toBe(86);
     expect(parsed.max).toBe(100);

@@ -2,7 +2,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { collectTestingEntries, createZip, testingInfo } from "./server/testing.js";
+import {
+  collectTestingEntries,
+  createZip,
+  testingInfo,
+} from "./server/testing.js";
 
 function tempQuestion(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zhumoben-testing-"));
@@ -19,7 +23,11 @@ describe("testing data packaging", () => {
     const dir = tempQuestion();
     fs.mkdirSync(path.join(dir, "testing", "nested"), { recursive: true });
     fs.writeFileSync(path.join(dir, "testing", "01-a.txt"), "hello", "utf8");
-    fs.writeFileSync(path.join(dir, "testing", "nested", "02-b.txt"), "world!", "utf8");
+    fs.writeFileSync(
+      path.join(dir, "testing", "nested", "02-b.txt"),
+      "world!",
+      "utf8",
+    );
     fs.writeFileSync(path.join(dir, "testing", ".hidden"), "skip me", "utf8");
 
     expect(await testingInfo(dir)).toEqual({ fileCount: 2, bytes: 11 });

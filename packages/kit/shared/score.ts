@@ -1,6 +1,5 @@
 import type {
   Band,
-  QuestionMeta,
   RecordSummary,
   ScoreNote,
   ScoreRecord,
@@ -63,6 +62,8 @@ const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 
 export function safeName(input: string): string {
   const cleaned = String(input ?? "")
+    // Strip ASCII control characters that are invalid in file names.
+    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f<>:"/\\|?*]/g, "")
     .replace(/\s+/g, " ")
     .trim()
@@ -82,7 +83,10 @@ export function recordIdFor(record: {
   candidate: string;
 }): string {
   const date = record.date || "1970-01-01";
-  const time = (record.time || "00:00").replace(/[^\d]/g, "").padEnd(4, "0").slice(0, 4);
+  const time = (record.time || "00:00")
+    .replace(/[^\d]/g, "")
+    .padEnd(4, "0")
+    .slice(0, 4);
   const name = safeName(record.candidate) || "未命名";
   return `${date}.${time}.${name}`;
 }
