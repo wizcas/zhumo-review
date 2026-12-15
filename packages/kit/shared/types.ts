@@ -157,7 +157,7 @@ export interface KitConfig {
   description?: string;
   /** Port of the packaged/release build. */
   port?: number;
-  /** Port used by `zhumoben dev`. Defaults to 5901. */
+  /** Port used by `zhumo dev`. Defaults to 5901. */
   devPort?: number;
   open?: boolean;
   tags?: Record<string, { color?: string; label?: string }>;

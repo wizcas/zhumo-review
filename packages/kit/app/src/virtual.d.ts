@@ -1,4 +1,4 @@
-declare module "virtual:zhumoben/questions" {
+declare module "virtual:zhumo/questions" {
   import type { ComponentType } from "react";
   import type { QuestionMeta } from "../../shared/types";
 
@@ -11,7 +11,7 @@ declare module "virtual:zhumoben/questions" {
   }>;
 }
 
-declare module "virtual:zhumoben/config" {
+declare module "virtual:zhumo/config" {
   import type { KitConfig } from "../../shared/types";
   export const config: KitConfig;
 }

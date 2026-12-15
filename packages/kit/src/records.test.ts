@@ -6,7 +6,7 @@ import { readRecord, writeRecord } from "./server/records.js";
 import type { ScoreRecord } from "../shared/types.js";
 
 function tempDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "zhumoben-records-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "zhumo-review-records-"));
 }
 
 const base: ScoreRecord = {

@@ -14,30 +14,30 @@ import {
 import { createApiMiddleware } from "./server/middleware.js";
 import type { KitConfig } from "../shared/types.js";
 
-const VIRTUAL_PREFIX = "\0zhumoben:";
+const VIRTUAL_PREFIX = "\0zhumo:";
 
-export interface ZhumobenPluginOptions {
+export interface ZhumoReviewPluginOptions {
   cwd: string;
   config?: KitConfig;
 }
 
-export function zhumoben(options: ZhumobenPluginOptions): Plugin {
+export function zhumoReview(options: ZhumoReviewPluginOptions): Plugin {
   const { cwd } = options;
   const config = options.config ?? {};
   const questionsRoot = path.join(cwd, "questions");
 
   return {
-    name: "zhumoben",
+    name: "zhumo-review",
 
     resolveId(id) {
-      if (id === "virtual:zhumoben/questions") {
+      if (id === "virtual:zhumo/questions") {
         return `${VIRTUAL_PREFIX}questions`;
       }
-      if (id === "virtual:zhumoben/config") {
+      if (id === "virtual:zhumo/config") {
         return `${VIRTUAL_PREFIX}config`;
       }
-      if (id.startsWith("virtual:zhumoben/question/")) {
-        return VIRTUAL_PREFIX + id.slice("virtual:zhumoben/".length);
+      if (id.startsWith("virtual:zhumo/question/")) {
+        return VIRTUAL_PREFIX + id.slice("virtual:zhumo/".length);
       }
       return null;
     },
@@ -91,7 +91,7 @@ async function renderQuestionIndex(cwd: string): Promise<string> {
     const meta = toMeta(question);
     return `{
   meta: ${JSON.stringify(meta)},
-  load: () => import("virtual:zhumoben/question/${question.id}")
+  load: () => import("virtual:zhumo/question/${question.id}")
 }`;
   });
 

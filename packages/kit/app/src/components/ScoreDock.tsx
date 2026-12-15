@@ -141,7 +141,7 @@ export function ScoreDock({
     return () => {
       alive = false;
     };
-  }, [question.id, recordId]);
+  }, [question, recordId]);
 
   async function save(next: ScoreRecord): Promise<void> {
     if (!hasContent(next)) {
@@ -192,12 +192,13 @@ export function ScoreDock({
   }, [menuOpen]);
 
   const live = record ? totalOf(question.scorecard, record.scores) : null;
+  const liveFilled = live?.filled ?? 0;
+  const liveTotal = live?.total ?? 0;
+  const liveMax = live?.max ?? 0;
 
   useEffect(() => {
-    setScoreMark(
-      live && live.filled > 0 ? { total: live.total, max: live.max } : null,
-    );
-  }, [live?.total, live?.max, live?.filled]);
+    setScoreMark(liveFilled > 0 ? { total: liveTotal, max: liveMax } : null);
+  }, [liveFilled, liveTotal, liveMax]);
 
   useEffect(() => () => setScoreMark(null), []);
 

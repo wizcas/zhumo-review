@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const packages = [
   {
-    name: "zhumoben",
+    name: "zhumo-review",
     dir: "packages/kit",
     required: [
       "package.json",
@@ -27,7 +27,7 @@ const packages = [
     forbidden: [/^src\//, /\.test\.ts$/, /^scripts\//],
   },
   {
-    name: "create-zhumoben",
+    name: "create-zhumo-review",
     dir: "packages/create",
     required: [
       "package.json",
@@ -35,7 +35,7 @@ const packages = [
       "template/kit.config.ts",
       "template/README.md",
       "template/questions/README.md",
-      "template/.agents/skills/zhumoben-question/SKILL.md",
+      "template/.agents/skills/zhumo-question/SKILL.md",
     ],
     forbidden: [/^src\//, /\.test\.ts$/],
   },

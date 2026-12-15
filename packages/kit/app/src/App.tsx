@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { questions as questionEntries } from "virtual:zhumoben/questions";
-import { config } from "virtual:zhumoben/config";
+import { questions as questionEntries } from "virtual:zhumo/questions";
+import { config } from "virtual:zhumo/config";
 import { PRODUCT_NAME } from "../../shared/brand";
 import type { RecordSummary } from "../../shared/types";
 import { TopBar } from "./components/TopBar";
@@ -23,6 +23,7 @@ export function App() {
       ? questionEntries.find((item) => item.meta.id === route.id)
       : undefined;
   const showDock = route.name === "question" && Boolean(entry) && !dockClosed;
+  const routeQuestionId = route.name === "question" ? route.id : "";
 
   useEffect(() => {
     document.title = config.title ?? PRODUCT_NAME;
@@ -42,7 +43,7 @@ export function App() {
   useEffect(() => {
     document.body.classList.remove("dock-open");
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [route.name, route.name === "question" ? route.id : ""]);
+  }, [route.name, routeQuestionId]);
 
   const closeDock = () => {
     if (window.innerWidth >= 1180) setDockClosed(true);

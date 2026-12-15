@@ -6,8 +6,8 @@
 - `scorecard.json` — 评分维度、分值、档位，以及可选的现场记录（`observations`）和手动记录字段（`recordFields`）
 - `testing/` — 可选；放测试数据文件，题目页会出现「下载测试数据包」按钮
 
-新建：`npx zhumoben new-question <id>`
-校验：`npx zhumoben check [id]`
+新建：`npx zhumo new-question <id>`
+校验：`npx zhumo check [id]`
 
-新题目会自带中英文 `<QuestionCard>`（内部用 `<Tabs>` / `<Tab label="中文" lang="zh">` 切换，支持复制和下载当前语言的独立 HTML）、可复制的环境准备 `<CopyBlock>`（同样用 `<Tabs>` 切换）和测试数据下载入口 `<TestingDownload />`。题面有多种语言时，`titleI18n` / `subtitleI18n` 使用标准 i18n 语言代码（如 `zh`、`en`）作为 key，并包含所有 `<Tab lang="…">` 对应语言的标题和副标题，否则 `zhumoben check` 会报错。
-可用 agent skill：`.agents/skills/zhumoben-question/SKILL.md`。
+新题目会自带中英文 `<QuestionCard>`（内部用 `<Tabs>` / `<Tab label="中文" lang="zh">` 切换，支持复制和下载当前语言的独立 HTML）、可复制的环境准备 `<CopyBlock>`（同样用 `<Tabs>` 切换）和测试数据下载入口 `<TestingDownload />`。题面有多种语言时，`titleI18n` / `subtitleI18n` 使用标准 i18n 语言代码（如 `zh`、`en`）作为 key，并包含所有 `<Tab lang="…">` 对应语言的标题和副标题，否则 `zhumo check` 会报错。
+可用 agent skill：`.agents/skills/zhumo-question/SKILL.md`。

@@ -2,7 +2,7 @@
 
 ## Inkstone theme
 
-The visual language of zhumoben — the paper/slate palette, the 4/6/10px radii,
+The visual language of Zhumo Review — the paper/slate palette, the 4/6/10px radii,
 the accent-tinted shadows, the serif headings with sans body, and the icon
 weight — is adapted from **Inkstone**, a theme system designed and created by
 **Zoro Chen** (https://github.com/wizcas).

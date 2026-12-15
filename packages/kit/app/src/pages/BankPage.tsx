@@ -82,7 +82,7 @@ export function BankPage({
         >
           <Info size={14} strokeWidth={1.8} aria-hidden="true" />
           <span>
-            在项目根目录运行 <code>npx zhumoben new-question &lt;id&gt;</code>
+            在项目根目录运行 <code>npx zhumo new-question &lt;id&gt;</code>
             ，然后刷新页面。 题目会出现在 <code>questions/&lt;id&gt;/</code>。
           </span>
         </div>

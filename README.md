@@ -1,7 +1,7 @@
-# zhumoben 朱墨本
+# Zhumo Review 朱墨本
 
 A local-first interview question bank and scorecard. Your questions and score
-records live in your own repository as plain files; `zhumoben` is only the
+records live in your own repository as plain files; Zhumo Review is only the
 viewer and the scoring tool.
 
 > 题库和评分记录都是你自己的私有数据（`questions/`、`records/`），
@@ -11,7 +11,7 @@ viewer and the scoring tool.
 
 Interview material rots in three ways: it lives in someone's notes, the rubric
 drifts between interviewers, and the scorecards end up in a spreadsheet nobody
-revisits. zhumoben keeps all three in one place, as files you can review and
+revisits. Zhumo Review keeps all three in one place, as files you can review and
 diff.
 
 - **Question bank as files** — each question is an MDX file plus a
@@ -31,7 +31,7 @@ diff.
 ## Quick start
 
 ```bash
-npm create zhumoben@latest my-interviews
+npm create zhumo-review@latest my-interviews
 cd my-interviews
 pnpm install
 pnpm dev        # http://localhost:5901
@@ -40,12 +40,14 @@ pnpm dev        # http://localhost:5901
 Or add it to an existing data repository:
 
 ```bash
-pnpm add -D zhumoben
-npx zhumoben init      # writes questions/, records/, kit.config.ts
-npx zhumoben dev
+pnpm add -D zhumo-review
+npx zhumo init         # writes questions/, records/, kit.config.ts
+npx zhumo dev
 ```
 
-`zhumoben dev` starts a local server at http://localhost:5901 and reads the
+The npm package is `zhumo-review`; the command it installs is `zhumo`.
+
+`zhumo dev` starts a local server at http://localhost:5901 and reads the
 question bank from the current working directory. Nothing is uploaded. The
 packaged build will serve on port `5900`; both can be overridden with
 `--port` or `kit.config.ts` (`devPort` / `port`).
@@ -143,7 +145,7 @@ summary: 30 分钟实现一个并发上限为 2 的异步调度器。
 }
 ```
 
-`bands` must cover `0..max` without gaps. `zhumoben dev` refuses to start when
+`bands` must cover `0..max` without gaps. `zhumo dev` refuses to start when
 the scorecard is inconsistent, and prints the reason.
 
 Optional `observations` render checkbox groups in the dock ("现场记录"), and
@@ -155,7 +157,7 @@ record field ids share one namespace and must be unique.
 
 Put files for the candidate under `questions/<id>/testing/`. The question page
 shows a download button that packages the whole directory as a zip via the local
-server (`zhumoben dev` / `zhumoben serve`). Do not put answers or hidden probes
+server (`zhumo dev` / `zhumo serve`). Do not put answers or hidden probes
 there.
 
 ### `kit.config.ts`
@@ -163,8 +165,8 @@ there.
 ```ts
 export default {
   title: "朱墨本",
-  port: 5900,      // release build (`zhumoben serve`)
-  devPort: 5901,   // dev server (`zhumoben dev`)
+  port: 5900,      // release build (`zhumo serve`)
+  devPort: 5901,   // dev server (`zhumo dev`)
   tags: {
     react: { label: "React", color: "accent" },
     "live-coding": { label: "Live coding" },
@@ -222,7 +224,7 @@ subtitleI18n:
   en: Concurrency Control and Promise Queues
 ```
 
-`zhumoben check` and `zhumoben dev` reject a multilingual `<QuestionCard>` whose
+`zhumo check` and `zhumo dev` reject a multilingual `<QuestionCard>` whose
 `<Tab>` elements lack a `lang` code or whose languages are missing from
 `titleI18n` / `subtitleI18n`. The downloaded HTML and the page hero use the
 currently selected language. Single-language questions keep working with just
@@ -247,7 +249,7 @@ currently selected language. Single-language questions keep working with just
 All language `<Tabs>` on the page switch together: tabs with the same label set
 (e.g. `中文` / `English`) share the selection automatically and the chosen label
 is remembered in `localStorage` (keyed by the tab label set, e.g.
-`zhumoben:tabs:English%7C%E4%B8%AD%E6%96%87`) so a language choice survives
+`zhumo-review:tabs:English%7C%E4%B8%AD%E6%96%87`) so a language choice survives
 reloads across questions. Use `persist={false}` or `storageKey="…"` to opt out
 or customize storage; give different label sets the same `sync="lang"` prop to
 link them explicitly. Single-language `<QuestionCard>` and `<CopyBlock>` usage
@@ -273,23 +275,23 @@ Move the punctuation outside the emphasis instead:
 
 | Command | What it does |
 |---|---|
-| `zhumoben init` | Scaffold `questions/`, `records/` and `kit.config.ts` |
-| `zhumoben dev` | Start the local server on 5901 (`--port`, `--open`) |
-| `zhumoben build` | Build a static copy into `dist/` |
-| `zhumoben serve` | Serve `dist/` plus the records API on 5900 |
-| `zhumoben new-question <id>` | Create a question folder from the template |
-| `zhumoben check [id]` | Validate frontmatter, scorecard.json and MDX compilation |
+| `zhumo init` | Scaffold `questions/`, `records/` and `kit.config.ts` |
+| `zhumo dev` | Start the local server on 5901 (`--port`, `--open`) |
+| `zhumo build` | Build a static copy into `dist/` |
+| `zhumo serve` | Serve `dist/` plus the records API on 5900 |
+| `zhumo new-question <id>` | Create a question folder from the template |
+| `zhumo check [id]` | Validate frontmatter, scorecard.json and MDX compilation |
 
 ### Question template and agent skill
 
-`zhumoben new-question <id>` scaffolds a bilingual question (one
+`zhumo new-question <id>` scaffolds a bilingual question (one
 `<QuestionCard>` with `<Tabs>` switching Chinese and English), a copyable
 environment-preparation block (one `<CopyBlock>` with `<Tabs>`), a testing-data
 download entry (`<TestingDownload />`), and a `scorecard.json` with scoring
 items, `observations` and `recordFields`.
 
-The bundled agent skill at `.agents/skills/zhumoben-question/SKILL.md` (also
-copied into new data projects created with `npm create zhumoben`) turns a
+The bundled agent skill at `.agents/skills/zhumo-question/SKILL.md` (also
+copied into new data projects created with `npm create zhumo-review`) turns a
 description or an HTML/Markdown report into a validated question in one step.
 
 `build` produces the static bundle; `serve` is what makes the records writable,
@@ -306,7 +308,7 @@ pnpm test
 ```
 
 The demo under `examples/demo` is a consumer project: it depends on
-`zhumoben` through the workspace protocol, exactly as a real user would.
+`zhumo-review` through the workspace protocol, exactly as a real user would.
 
 Releases are managed by Release Please through a reviewed release PR, which
 updates versions and `CHANGELOG.md` and publishes both npm packages on merge. See

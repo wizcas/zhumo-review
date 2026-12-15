@@ -38,5 +38,5 @@ for (const relative of files) {
 if (failed) process.exit(1);
 
 console.log(
-  `release ${tag}: root, zhumoben and create-zhumoben are all at ${expected}`,
+  `release ${tag}: root, zhumo-review and create-zhumo-review are all at ${expected}`,
 );
