@@ -73,6 +73,10 @@ export interface QuestionTestingInfo {
 export interface QuestionFrontmatter {
   title: string;
   subtitle?: string;
+  /** Localized title keyed by standard i18n language codes, e.g. zh, en. */
+  titleI18n?: Record<string, string>;
+  /** Localized subtitle keyed by standard i18n language codes, e.g. zh, en. */
+  subtitleI18n?: Record<string, string>;
   /** L1..L5 */
   level?: string;
   /** Senior / Mid / … */
@@ -89,10 +93,19 @@ export interface Chapter {
   title: string;
 }
 
+export interface QuestionLanguageTab {
+  /** Display label shown on the Tab, e.g. 中文, English. */
+  label: string;
+  /** Normalized i18n language code from the Tab's lang prop, e.g. zh, en. */
+  lang?: string;
+}
+
 export interface QuestionMeta extends QuestionFrontmatter {
   id: string;
   tags: string[];
   chapters: Chapter[];
+  /** Language tabs found in the question statement, used to connect labels to lang codes. */
+  statementLanguages?: QuestionLanguageTab[];
   scorecard: Scorecard;
   /** Present when `questions/<id>/testing/` contains files. */
   testing?: QuestionTestingInfo;

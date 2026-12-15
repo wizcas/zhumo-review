@@ -1,6 +1,12 @@
 ---
 title: 异步任务调度器
 subtitle: 并发控制与 Promise 队列
+titleI18n:
+  zh: 异步任务调度器
+  en: Async Task Scheduler
+subtitleI18n:
+  zh: 并发控制与 Promise 队列
+  en: Concurrency Control and Promise Queues
 level: L3
 levelLabel: 中级
 duration: 30 min
@@ -15,7 +21,7 @@ summary: 30 分钟实现一个并发上限为 2 的异步调度器。重点不�
 <CopyBlock title="环境准备" copyLabel="复制发给候选人">
 
 <Tabs>
-<Tab label="中文">
+<Tab label="中文" lang="zh">
 
 面试前请准备好：
 
@@ -28,7 +34,7 @@ summary: 30 分钟实现一个并发上限为 2 的异步调度器。重点不�
 不用提前写代码，能正常开工就行。
 
 </Tab>
-<Tab label="English">
+<Tab label="English" lang="en">
 
 Please prepare before the interview:
 
@@ -56,7 +62,7 @@ No need to write code ahead of time — just make sure you can get started.
 <QuestionCard label="题目原文">
 
 <Tabs>
-<Tab label="中文">
+<Tab label="中文" lang="zh">
 
 实现一个带并发限制的异步调度器 `Scheduler`，保证同时运行的任务最多有 2 个。
 
@@ -90,7 +96,7 @@ addTask(400, "4");
 - 用 TypeScript 标注 `Scheduler` 和 `add` 的类型。
 
 </Tab>
-<Tab label="English">
+<Tab label="English" lang="en">
 
 Implement an asynchronous scheduler `Scheduler` with a concurrency limit so that at most 2 tasks run at the same time.
 

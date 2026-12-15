@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isLanguageCode } from "../shared/i18n.js";
 import type { Scorecard } from "../shared/types.js";
 
 const toneSchema = z.enum([
@@ -133,9 +134,30 @@ export const scorecardSchema = z
     }
   });
 
+const localizedTextSchema = z.record(z.string(), z.string()).superRefine((map, ctx) => {
+  for (const [key, value] of Object.entries(map)) {
+    if (!isLanguageCode(key)) {
+      ctx.addIssue({
+        code: "custom",
+        path: [key],
+        message: 'language key must be a standard i18n code such as "zh" or "en"',
+      });
+    }
+    if (value.trim().length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: [key],
+        message: "translation must not be empty",
+      });
+    }
+  }
+});
+
 export const frontmatterSchema = z.object({
   title: z.string().min(1),
   subtitle: z.string().optional(),
+  titleI18n: localizedTextSchema.optional(),
+  subtitleI18n: localizedTextSchema.optional(),
   level: z.string().optional(),
   levelLabel: z.string().optional(),
   duration: z.string().optional(),

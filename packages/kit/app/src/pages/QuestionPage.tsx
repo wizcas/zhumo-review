@@ -1,6 +1,8 @@
-import { useEffect, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import type { QuestionMeta } from "../../../shared/types";
 import { api } from "../lib/api";
+import { localizedQuestionText, questionLanguages } from "../lib/question-html";
+import { readStoredTabLabel } from "../lib/tabs";
 import { QuestionHero } from "../components/Hero";
 import { Toc } from "../components/Toc";
 import { QuestionContext } from "../mdx/components";
@@ -13,6 +15,19 @@ export interface QuestionEntry {
   }>;
 }
 
+function initialLanguage(meta: QuestionMeta, languages: string[]): string | null {
+  const tabs = meta.statementLanguages ?? [];
+  const tabLabels = tabs.map((tab) => tab.label).filter(Boolean);
+  const storedLabel = readStoredTabLabel(tabLabels);
+  if (storedLabel) {
+    const matched = tabs.find(
+      (tab) => tab.label === storedLabel && tab.lang && languages.includes(tab.lang),
+    );
+    if (matched?.lang) return matched.lang;
+  }
+  return languages[0] ?? null;
+}
+
 export function QuestionPage({
   entry,
   onNavigate,
@@ -23,6 +38,23 @@ export function QuestionPage({
   const [Content, setContent] = useState<ComponentType | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [recordCount, setRecordCount] = useState(0);
+  const languages = useMemo(() => questionLanguages(entry.meta), [entry.meta]);
+  const [language, setLanguage] = useState<string | null>(() =>
+    initialLanguage(entry.meta, languages),
+  );
+  const metaRef = useRef(entry.meta);
+
+  useEffect(() => {
+    if (metaRef.current === entry.meta) return;
+    metaRef.current = entry.meta;
+    setLanguage(initialLanguage(entry.meta, languages));
+  }, [entry.meta, languages]);
+
+  const handleLanguage = useCallback((label: string) => setLanguage(label), []);
+  const contextValue = useMemo(
+    () => ({ meta: entry.meta, language, setLanguage: handleLanguage }),
+    [entry.meta, language, handleLanguage],
+  );
 
   useEffect(() => {
     let alive = true;
@@ -51,8 +83,14 @@ export function QuestionPage({
   }, [entry.meta.id]);
 
   return (
-    <>
-      <QuestionHero question={entry.meta} recordCount={recordCount} onNavigate={onNavigate} />
+    <QuestionContext.Provider value={contextValue}>
+      <QuestionHero
+        question={entry.meta}
+        title={localizedQuestionText(entry.meta, "title", language)}
+        subtitle={localizedQuestionText(entry.meta, "subtitle", language)}
+        recordCount={recordCount}
+        onNavigate={onNavigate}
+      />
 
       <div className="wrap">
         <div className="layout">
@@ -61,14 +99,10 @@ export function QuestionPage({
           <article className="article">
             {error && <div className="notice">题目加载失败：{error}</div>}
             {!error && !Content && <p className="empty">载入中…</p>}
-            {Content && (
-              <QuestionContext.Provider value={{ meta: entry.meta }}>
-                <Content />
-              </QuestionContext.Provider>
-            )}
+            {Content && <Content />}
           </article>
         </div>
       </div>
-    </>
+    </QuestionContext.Provider>
   );
 }

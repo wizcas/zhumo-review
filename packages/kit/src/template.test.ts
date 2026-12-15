@@ -3,6 +3,8 @@ import { compile } from "@mdx-js/mdx";
 import matter from "gray-matter";
 import remarkGfm from "remark-gfm";
 import { describe, expect, it } from "vitest";
+import { parseFrontmatter } from "./schema.js";
+import { validateQuestionLanguages } from "./server/questions.js";
 
 const html = readFileSync(new URL("../templates/scorecard.html.hbs", import.meta.url), "utf8");
 const markdown = readFileSync(new URL("../templates/scorecard.md.hbs", import.meta.url), "utf8");
@@ -60,11 +62,23 @@ describe("question scaffold templates", () => {
     expect(question).toContain("<QuestionCard label=");
     expect(question).toContain("<CopyBlock");
     expect(question).toContain("<Tabs>");
-    expect(question).toContain('<Tab label="中文">');
-    expect(question).toContain('<Tab label="English">');
+    expect(question).toContain('<Tab label="中文" lang="zh">');
+    expect(question).toContain('<Tab label="English" lang="en">');
     expect(question).toContain("Write the English version of the task statement here");
     expect(question).toContain("<TestingDownload");
     expect(question).toContain("<Rubric />");
+  });
+
+  it("ships localized title and subtitle frontmatter for every statement language", () => {
+    const parsed = matter(question.replaceAll("{{id}}", "sample-question"));
+    const frontmatter = parseFrontmatter(parsed.data);
+    expect(frontmatter.titleI18n).toEqual({
+      zh: "sample-question",
+      en: "sample-question",
+    });
+    expect(frontmatter.subtitleI18n?.zh).toBeTruthy();
+    expect(frontmatter.subtitleI18n?.en).toBeTruthy();
+    expect(() => validateQuestionLanguages(frontmatter, parsed.content)).not.toThrow();
   });
 
   it("uses one QuestionCard and one CopyBlock with Tabs instead of stacking languages", () => {
