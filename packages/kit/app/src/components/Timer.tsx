@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
 import { Pause, Play, RotateCcw } from "react-feather";
+import {
+  MAX_MINUTES,
+  MIN_MINUTES,
+  clearCustomMinutes,
+  readCustomMinutes,
+  writeCustomMinutes,
+} from "../lib/timer";
 
 function format(seconds: number): string {
   const safe = Math.max(0, seconds);
@@ -8,11 +15,37 @@ function format(seconds: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
 }
 
-export function Timer() {
-  const [minutes, setMinutes] = useState(30);
-  const [total, setTotal] = useState(30 * 60);
-  const [remain, setRemain] = useState(30 * 60);
+function initialTimer(questionId: string, defaultMinutes: number) {
+  const customMinutes = readCustomMinutes(questionId);
+  return {
+    minutes: customMinutes ?? defaultMinutes,
+    custom: customMinutes !== null,
+  };
+}
+
+export function Timer({
+  questionId,
+  defaultMinutes,
+}: {
+  questionId: string;
+  defaultMinutes: number;
+}) {
+  const [initial] = useState(() => initialTimer(questionId, defaultMinutes));
+  const [minutes, setMinutes] = useState(initial.minutes);
+  const [total, setTotal] = useState(initial.minutes * 60);
+  const [remain, setRemain] = useState(initial.minutes * 60);
   const [running, setRunning] = useState(false);
+  const [custom, setCustom] = useState(initial.custom);
+
+  useEffect(() => {
+    const customMinutes = readCustomMinutes(questionId);
+    const next = customMinutes ?? defaultMinutes;
+    setRunning(false);
+    setMinutes(next);
+    setTotal(next * 60);
+    setRemain(next * 60);
+    setCustom(customMinutes !== null);
+  }, [questionId, defaultMinutes]);
 
   useEffect(() => {
     if (!running) return;
@@ -33,6 +66,14 @@ export function Timer() {
     setRunning(false);
     setTotal(minutes * 60);
     setRemain(minutes * 60);
+  };
+
+  const resetToDefault = () => {
+    clearCustomMinutes(questionId);
+    setMinutes(defaultMinutes);
+    setTotal(defaultMinutes * 60);
+    setRemain(defaultMinutes * 60);
+    setCustom(false);
   };
 
   const done = remain === 0;
@@ -92,21 +133,37 @@ export function Timer() {
         <span>设定</span>
         <input
           type="number"
-          min={1}
-          max={180}
+          min={MIN_MINUTES}
+          max={MAX_MINUTES}
           value={minutes}
           disabled={running}
           onChange={(event) => {
             const next = Math.max(
-              1,
-              Math.min(180, Number(event.target.value) || 30),
+              MIN_MINUTES,
+              Math.min(
+                MAX_MINUTES,
+                Math.round(Number(event.target.value)) || defaultMinutes,
+              ),
             );
             setMinutes(next);
             setTotal(next * 60);
             setRemain(next * 60);
+            writeCustomMinutes(questionId, next);
+            setCustom(true);
           }}
         />
         <span>分钟</span>
+        {custom && (
+          <button
+            type="button"
+            className="timer__reset"
+            disabled={running}
+            onClick={resetToDefault}
+          >
+            <RotateCcw size={10} strokeWidth={1.8} />
+            恢复默认
+          </button>
+        )}
         <span className="timer__state">{state}</span>
       </div>
     </div>

@@ -20,6 +20,7 @@ import {
 import { api, copyText, download } from "../lib/api";
 import { currentTime, percent, today } from "../lib/format";
 import { setScoreMark } from "../lib/score-mark";
+import { parseDurationMinutes } from "../lib/timer";
 import { MarkdownField } from "./MarkdownField";
 import { Timer } from "./Timer";
 
@@ -335,7 +336,10 @@ export function ScoreDock({
         </button>
       </div>
 
-      <Timer />
+      <Timer
+        questionId={question.id}
+        defaultMinutes={parseDurationMinutes(question.duration)}
+      />
 
       <div className="dock__body">
         {error && (
