@@ -27,9 +27,7 @@ describe("parseDurationMinutes", () => {
 
 describe("timerStorageKey", () => {
   it("is scoped per question", () => {
-    expect(timerStorageKey("async-race")).toBe(
-      "zhumo-review:timer:async-race",
-    );
+    expect(timerStorageKey("async-race")).toBe("zhumo-review:timer:async-race");
     expect(timerStorageKey("a/b")).toBe("zhumo-review:timer:a%2Fb");
   });
 });
