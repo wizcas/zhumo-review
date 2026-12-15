@@ -151,8 +151,8 @@ body {
 
 h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -.012em; margin: 0; }
 p { margin: 10px 0; }
-a { color: var(--accent-ink); text-decoration: none; }
-a:hover { color: var(--accent); }
+a { color: var(--blue); text-decoration: none; }
+a:hover { color: var(--blue-ink); }
 code, pre, kbd { font-family: var(--font-mono); }
 button { font: inherit; color: inherit; }
 
@@ -514,6 +514,17 @@ button { font: inherit; color: inherit; }
 .article h3 { font-size: 17px; margin: 28px 0 8px; color: #1b2026; }
 .article h4 { font-size: 14.5px; font-family: var(--font-sans); font-weight: 600; margin: 20px 0 6px; color: #232a31; }
 .article p { color: #2b323a; }
+.article a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-decoration-color: rgb(61 107 140 / .35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.article a:hover {
+  color: var(--blue-ink);
+  text-decoration-color: currentColor;
+}
 .article strong { font-weight: 600; color: #111519; }
 .article .muted { color: var(--ink-3); }
 .article ul, .article ol { margin: 10px 0; padding-left: 1.7em; }
