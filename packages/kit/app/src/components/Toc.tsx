@@ -37,7 +37,9 @@ export function Toc({ chapters }: { chapters: Chapter[] }) {
               type="button"
               className={active === chapter.id ? "is-active" : undefined}
               onClick={() => {
-                document.getElementById(chapter.id)?.scrollIntoView({ block: "start" });
+                document
+                  .getElementById(chapter.id)
+                  ?.scrollIntoView({ block: "start" });
               }}
             >
               <span className="n">{String(index + 1).padStart(2, "0")}</span>

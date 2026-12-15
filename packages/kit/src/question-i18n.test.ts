@@ -29,7 +29,9 @@ ${bilingualQuestion}`;
   });
 
   it("allows single-language questions without translation maps", () => {
-    const frontmatter = parseFrontmatter({ title: "单语题" }) as QuestionFrontmatter;
+    const frontmatter = parseFrontmatter({
+      title: "单语题",
+    }) as QuestionFrontmatter;
     expect(() =>
       validateQuestionLanguages(
         frontmatter,
@@ -37,7 +39,10 @@ ${bilingualQuestion}`;
       ),
     ).not.toThrow();
     expect(() =>
-      validateQuestionLanguages(frontmatter, `<QuestionCard label="题目原文">题面</QuestionCard>`),
+      validateQuestionLanguages(
+        frontmatter,
+        `<QuestionCard label="题目原文">题面</QuestionCard>`,
+      ),
     ).not.toThrow();
   });
 
@@ -49,9 +54,9 @@ ${bilingualQuestion}`;
       subtitleI18n: { zh: "请求生命周期" },
     }) as QuestionFrontmatter;
 
-    expect(() => validateQuestionLanguages(frontmatter, bilingualQuestion)).toThrow(
-      /missing titleI18n\["en"\][\s\S]*missing subtitleI18n\["en"\]/,
-    );
+    expect(() =>
+      validateQuestionLanguages(frontmatter, bilingualQuestion),
+    ).toThrow(/missing titleI18n\["en"\][\s\S]*missing subtitleI18n\["en"\]/);
   });
 
   it("requires Tab lang attributes for multilingual statements", () => {
@@ -77,7 +82,9 @@ ${bilingualQuestion}`;
       titleI18n: { zh: "异步竞态", en: "Async Race" },
       subtitleI18n: { zh: "请求生命周期", en: "Request Lifecycle" },
     }) as QuestionFrontmatter;
-    expect(() => validateQuestionLanguages(frontmatter, bilingualQuestion)).not.toThrow();
+    expect(() =>
+      validateQuestionLanguages(frontmatter, bilingualQuestion),
+    ).not.toThrow();
   });
 
   it("matches translation map keys case-insensitively", () => {
@@ -87,7 +94,9 @@ ${bilingualQuestion}`;
       titleI18n: { ZH: "异步竞态", EN: "Async Race" },
       subtitleI18n: { ZH: "请求生命周期", EN: "Request Lifecycle" },
     }) as QuestionFrontmatter;
-    expect(() => validateQuestionLanguages(frontmatter, bilingualQuestion)).not.toThrow();
+    expect(() =>
+      validateQuestionLanguages(frontmatter, bilingualQuestion),
+    ).not.toThrow();
   });
 
   it("rejects empty translations and non-standard language keys", () => {
@@ -126,9 +135,15 @@ describe("standalone question HTML", () => {
 
   it("lists localized languages and resolves by language code with fallback", () => {
     expect(questionLanguages(meta)).toEqual(["zh", "en"]);
-    expect(localizedQuestionText(meta, "title", "en")).toBe("Async Race Conditions");
-    expect(localizedQuestionText(meta, "subtitle", "en")).toBe("Request Lifecycle");
-    expect(localizedQuestionText(meta, "title", "EN")).toBe("Async Race Conditions");
+    expect(localizedQuestionText(meta, "title", "en")).toBe(
+      "Async Race Conditions",
+    );
+    expect(localizedQuestionText(meta, "subtitle", "en")).toBe(
+      "Request Lifecycle",
+    );
+    expect(localizedQuestionText(meta, "title", "EN")).toBe(
+      "Async Race Conditions",
+    );
     expect(localizedQuestionText(meta, "title", "de")).toBe("异步竞态与取消");
     expect(localizedQuestionText(meta, "title", null)).toBe("异步竞态与取消");
   });

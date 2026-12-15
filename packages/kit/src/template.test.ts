@@ -6,14 +6,24 @@ import { describe, expect, it } from "vitest";
 import { parseFrontmatter } from "./schema.js";
 import { validateQuestionLanguages } from "./server/questions.js";
 
-const html = readFileSync(new URL("../templates/scorecard.html.hbs", import.meta.url), "utf8");
-const markdown = readFileSync(new URL("../templates/scorecard.md.hbs", import.meta.url), "utf8");
+const html = readFileSync(
+  new URL("../templates/scorecard.html.hbs", import.meta.url),
+  "utf8",
+);
+const markdown = readFileSync(
+  new URL("../templates/scorecard.md.hbs", import.meta.url),
+  "utf8",
+);
 
 describe("html export template", () => {
   it("preconnects to every font host", () => {
-    expect(html).toContain('rel="preconnect" href="https://fonts.googleapis.com"');
+    expect(html).toContain(
+      'rel="preconnect" href="https://fonts.googleapis.com"',
+    );
     expect(html).toContain('rel="preconnect" href="https://fonts.gstatic.com"');
-    expect(html).toContain('rel="preconnect" href="https://fontsapi.zeoseven.com"');
+    expect(html).toContain(
+      'rel="preconnect" href="https://fontsapi.zeoseven.com"',
+    );
   });
 
   it("loads Castoro, Cascadia Code and Inter from Google Fonts", () => {
@@ -64,7 +74,9 @@ describe("question scaffold templates", () => {
     expect(question).toContain("<Tabs>");
     expect(question).toContain('<Tab label="中文" lang="zh">');
     expect(question).toContain('<Tab label="English" lang="en">');
-    expect(question).toContain("Write the English version of the task statement here");
+    expect(question).toContain(
+      "Write the English version of the task statement here",
+    );
     expect(question).toContain("<TestingDownload");
     expect(question).toContain("<Rubric />");
   });
@@ -78,7 +90,9 @@ describe("question scaffold templates", () => {
     });
     expect(frontmatter.subtitleI18n?.zh).toBeTruthy();
     expect(frontmatter.subtitleI18n?.en).toBeTruthy();
-    expect(() => validateQuestionLanguages(frontmatter, parsed.content)).not.toThrow();
+    expect(() =>
+      validateQuestionLanguages(frontmatter, parsed.content),
+    ).not.toThrow();
   });
 
   it("uses one QuestionCard and one CopyBlock with Tabs instead of stacking languages", () => {
@@ -89,7 +103,9 @@ describe("question scaffold templates", () => {
   });
 
   it("compiles the question template with MDX", async () => {
-    const body = matter(question.replaceAll("{{id}}", "sample-question")).content;
+    const body = matter(
+      question.replaceAll("{{id}}", "sample-question"),
+    ).content;
     const compiled = await compile(body, {
       outputFormat: "function-body",
       remarkPlugins: [remarkGfm],

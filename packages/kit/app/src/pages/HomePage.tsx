@@ -65,21 +65,29 @@ export function HomePage({
         <section>
           <div className="block__head">
             <h2 className="block__title">最近评分</h2>
-            <button type="button" className="block__more" onClick={() => onNavigate("#/records")}>
+            <button
+              type="button"
+              className="block__more"
+              onClick={() => onNavigate("#/records")}
+            >
               全部 {records.length} 条
               <ArrowRight size={12} strokeWidth={1.8} aria-hidden="true" />
             </button>
           </div>
 
           {error && <div className="notice">{error}</div>}
-          {!error && records.length === 0 && <p className="empty">还没有评分记录。</p>}
+          {!error && records.length === 0 && (
+            <p className="empty">还没有评分记录。</p>
+          )}
 
           {records.slice(0, 4).map((record) => (
             <button
               key={record.id}
               type="button"
               className="row-link"
-              onClick={() => onNavigate(questionHref(record.questionId, record.id))}
+              onClick={() =>
+                onNavigate(questionHref(record.questionId, record.id))
+              }
             >
               <div className="row-link__main">
                 <div className="row-link__title">
@@ -103,7 +111,11 @@ export function HomePage({
         <section>
           <div className="block__head">
             <h2 className="block__title">题库</h2>
-            <button type="button" className="block__more" onClick={() => onNavigate("#/bank")}>
+            <button
+              type="button"
+              className="block__more"
+              onClick={() => onNavigate("#/bank")}
+            >
               全部 {questions.length} 题
               <ArrowRight size={12} strokeWidth={1.8} aria-hidden="true" />
             </button>
@@ -121,7 +133,8 @@ export function HomePage({
               <div className="row-link__main">
                 <div className="row-link__title">{question.title}</div>
                 <div className="row-link__meta">
-                  {question.level ?? "—"} · {question.duration ?? "—"} · {question.scorecard.max} 分
+                  {question.level ?? "—"} · {question.duration ?? "—"} ·{" "}
+                  {question.scorecard.max} 分
                 </div>
               </div>
               <span className="badge" data-tone="gray">

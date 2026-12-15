@@ -97,7 +97,9 @@ export function collectPageCss(): string {
 export function collectFontLinks(): string {
   if (typeof document === "undefined") return DEFAULT_FONT_LINKS;
   const links = Array.from(
-    document.head.querySelectorAll<HTMLLinkElement>('link[rel="preconnect"], link[rel="stylesheet"]'),
+    document.head.querySelectorAll<HTMLLinkElement>(
+      'link[rel="preconnect"], link[rel="stylesheet"]',
+    ),
   ).filter((link) => {
     try {
       const host = new URL(link.href, window.location.href).host;

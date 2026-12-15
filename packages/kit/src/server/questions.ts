@@ -39,13 +39,21 @@ export async function listQuestionIds(cwd: string): Promise<string[]> {
   if (!fs.existsSync(dir)) return [];
   const entries = await fs.promises.readdir(dir, { withFileTypes: true });
   return entries
-    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_") && !entry.name.startsWith("."))
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        !entry.name.startsWith("_") &&
+        !entry.name.startsWith("."),
+    )
     .map((entry) => entry.name)
     .filter((name) => fs.existsSync(path.join(dir, name, "question.mdx")))
     .sort();
 }
 
-export async function loadQuestion(cwd: string, id: string): Promise<LoadedQuestion> {
+export async function loadQuestion(
+  cwd: string,
+  id: string,
+): Promise<LoadedQuestion> {
   if (!/^[a-zA-Z0-9._-]+$/.test(id)) {
     throw new Error(`invalid question id "${id}"`);
   }
@@ -64,7 +72,7 @@ export async function loadQuestion(cwd: string, id: string): Promise<LoadedQuest
     frontmatter = parseFrontmatter(parsed.data) as QuestionFrontmatter;
     validateQuestionLanguages(frontmatter, parsed.content);
   } catch (error) {
-    throw new Error(`[${id}] ${(error as Error).message}`);
+    throw new Error(`[${id}] ${(error as Error).message}`, { cause: error });
   }
 
   const scorecardFile = path.join(dir, "scorecard.json");
@@ -74,9 +82,11 @@ export async function loadQuestion(cwd: string, id: string): Promise<LoadedQuest
 
   let scorecard: Scorecard;
   try {
-    scorecard = parseScorecard(JSON.parse(await fs.promises.readFile(scorecardFile, "utf8")));
+    scorecard = parseScorecard(
+      JSON.parse(await fs.promises.readFile(scorecardFile, "utf8")),
+    );
   } catch (error) {
-    throw new Error(`[${id}] ${(error as Error).message}`);
+    throw new Error(`[${id}] ${(error as Error).message}`, { cause: error });
   }
 
   return {
@@ -97,12 +107,14 @@ export function toMeta(question: LoadedQuestion): QuestionMeta {
     id: question.id,
     tags: question.frontmatter.tags ?? [],
     chapters: question.chapters,
-    statementLanguages: questionStatementLanguageTabs(question.body).map((tab) => ({
-      label: tab.label,
-      ...(tab.lang && isLanguageCode(tab.lang)
-        ? { lang: normalizeLanguageCode(tab.lang) }
-        : {}),
-    })),
+    statementLanguages: questionStatementLanguageTabs(question.body).map(
+      (tab) => ({
+        label: tab.label,
+        ...(tab.lang && isLanguageCode(tab.lang)
+          ? { lang: normalizeLanguageCode(tab.lang) }
+          : {}),
+      }),
+    ),
     scorecard: question.scorecard,
     testing: question.testing,
   };
@@ -126,7 +138,9 @@ function tabAttr(attrs: string, name: string): string {
 }
 
 /** <Tab label="…" lang="…"> elements inside the question's <QuestionCard> blocks. */
-export function questionStatementLanguageTabs(body: string): QuestionLanguageTab[] {
+export function questionStatementLanguageTabs(
+  body: string,
+): QuestionLanguageTab[] {
   const tabs: QuestionLanguageTab[] = [];
   const seen = new Set<string>();
   const cardPattern = /<QuestionCard\b[^>]*>([\s\S]*?)<\/QuestionCard>/g;
@@ -161,7 +175,10 @@ export function questionStatementLanguages(body: string): string[] {
 }
 
 /** A multilingual question statement requires localized title and subtitle for every language code. */
-export function validateQuestionLanguages(frontmatter: QuestionFrontmatter, body: string): void {
+export function validateQuestionLanguages(
+  frontmatter: QuestionFrontmatter,
+  body: string,
+): void {
   const tabs = questionStatementLanguageTabs(body);
   if (tabs.length < 2) return;
 
@@ -215,7 +232,9 @@ export function extractChapters(body: string): Chapter[] {
     const match = /^##\s+(.+?)\s*$/.exec(line);
     if (!match) continue;
 
-    const title = stripMarkdown(match[1]).replace(/\{#[^}]*\}\s*$/, "").trim();
+    const title = stripMarkdown(match[1])
+      .replace(/\{#[^}]*\}\s*$/, "")
+      .trim();
     if (!title) continue;
     chapters.push({ id: slugger.slug(title), title });
   }

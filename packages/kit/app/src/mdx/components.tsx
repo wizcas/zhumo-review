@@ -113,7 +113,9 @@ function Tabs({
     (child): child is ReactElement<TabProps> =>
       isValidElement(child) && child.type === Tab,
   );
-  const rawLabels = tabs.map((tab) => tabLabelText((tab.props as TabProps).label));
+  const rawLabels = tabs.map((tab) =>
+    tabLabelText((tab.props as TabProps).label),
+  );
   const textLabels = rawLabels.every((label): label is string => label !== null)
     ? (rawLabels as string[])
     : null;
@@ -140,9 +142,11 @@ function Tabs({
   const didMountRef = useRef(false);
   const baseId = useId().replace(/:/g, "");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const activeIndex = tabs.length === 0 ? -1 : Math.min(active, tabs.length - 1);
+  const activeIndex =
+    tabs.length === 0 ? -1 : Math.min(active, tabs.length - 1);
   const activeLabel = textLabels?.[activeIndex] ?? null;
-  const activeLanguage = activeIndex >= 0 ? tabLanguage(tabs[activeIndex]) : null;
+  const activeLanguage =
+    activeIndex >= 0 ? tabLanguage(tabs[activeIndex]) : null;
   const { meta: questionMeta, setLanguage } = useContext(QuestionContext);
 
   useEffect(() => {
@@ -187,7 +191,11 @@ function Tabs({
     if (!syncGroup || typeof window === "undefined") return;
     const handler = (event: Event) => {
       const detail = (
-        event as CustomEvent<{ group?: string; index?: number; label?: string | null }>
+        event as CustomEvent<{
+          group?: string;
+          index?: number;
+          label?: string | null;
+        }>
       ).detail;
       if (detail?.group !== syncGroup) return;
       let next = -1;
@@ -367,8 +375,12 @@ function activeTabLanguage(root: HTMLElement): string | null {
 
 /** Remove tab controls (and any inactive panels) from a cloned copy target. */
 function stripTabsControls(root: HTMLElement): void {
-  root.querySelectorAll(TABS_CONTROLS_SELECTOR).forEach((element) => element.remove());
-  root.querySelectorAll(TABS_INACTIVE_SELECTOR).forEach((element) => element.remove());
+  root
+    .querySelectorAll(TABS_CONTROLS_SELECTOR)
+    .forEach((element) => element.remove());
+  root
+    .querySelectorAll(TABS_INACTIVE_SELECTOR)
+    .forEach((element) => element.remove());
 }
 
 /** Rendered text of a copy target, excluding tab controls. */
@@ -456,7 +468,10 @@ function copySelectionContent(node: HTMLElement): boolean {
 }
 
 function trimText(text: string): string {
-  return text.replace(/\u00a0/g, " ").replace(/[ \t]+\n/g, "\n").trim();
+  return text
+    .replace(/\u00a0/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
+    .trim();
 }
 
 function serializeChildren(node: Node): string {
@@ -474,7 +489,11 @@ function serializeNode(node: Node): string {
 
   const tag = node.tagName.toLowerCase();
   if (node.classList.contains("code__bar")) return "";
-  if (node.classList.contains("tabs__list") || node.hasAttribute("data-tabs-controls")) return "";
+  if (
+    node.classList.contains("tabs__list") ||
+    node.hasAttribute("data-tabs-controls")
+  )
+    return "";
   if (
     node.hasAttribute("data-tabs-panel") &&
     node.getAttribute("data-active") !== "true"
@@ -515,8 +534,12 @@ function serializeNode(node: Node): string {
     case "pre": {
       const code = node.querySelector("code");
       const language =
-        node.closest(".code")?.querySelector(".lang")?.textContent?.trim() ?? "";
-      const text = (code?.textContent ?? node.textContent ?? "").replace(/\n$/, "");
+        node.closest(".code")?.querySelector(".lang")?.textContent?.trim() ??
+        "";
+      const text = (code?.textContent ?? node.textContent ?? "").replace(
+        /\n$/,
+        "",
+      );
       if (!text) return "";
       const fence = "```";
       return `${fence}${language}\n${text}\n${fence}\n\n`;
@@ -529,7 +552,10 @@ function serializeNode(node: Node): string {
       const lines = items.map((item, index) => {
         const marker = tag === "ol" ? `${index + 1}. ` : "- ";
         const content = trimText(serializeChildren(item));
-        const indented = content.replace(/\n/g, `\n${" ".repeat(marker.length)}`);
+        const indented = content.replace(
+          /\n/g,
+          `\n${" ".repeat(marker.length)}`,
+        );
         return `${marker}${indented}\n`;
       });
       return `${lines.join("")}\n`;
@@ -715,7 +741,10 @@ function QuestionCard({
       if (!blob) return;
 
       try {
-        if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
+        if (
+          navigator.clipboard?.write &&
+          typeof ClipboardItem !== "undefined"
+        ) {
           await navigator.clipboard.write([
             new ClipboardItem({ "image/png": blob }),
           ]);
@@ -845,7 +874,11 @@ function CopyBlock({
     <div className="copyblock">
       <div className="copyblock__bar">
         <span className="copyblock__label">{title}</span>
-        <button type="button" className="btn btn--sm" onClick={() => void handleCopy()}>
+        <button
+          type="button"
+          className="btn btn--sm"
+          onClick={() => void handleCopy()}
+        >
           {copied ? (
             <Check size={12} strokeWidth={2} aria-hidden="true" />
           ) : (
@@ -964,11 +997,15 @@ function Pre({ children }: { children?: ReactNode }) {
 
 function H2({ id, children }: { id?: string; children?: ReactNode }) {
   const { meta } = useContext(QuestionContext);
-  const index = id ? (meta?.chapters.findIndex((chapter) => chapter.id === id) ?? -1) : -1;
+  const index = id
+    ? (meta?.chapters.findIndex((chapter) => chapter.id === id) ?? -1)
+    : -1;
 
   return (
     <h2 id={id}>
-      {index >= 0 && <span className="sec__num">{String(index + 1).padStart(2, "0")}</span>}
+      {index >= 0 && (
+        <span className="sec__num">{String(index + 1).padStart(2, "0")}</span>
+      )}
       {children}
     </h2>
   );
@@ -978,7 +1015,11 @@ function H2({ id, children }: { id?: string; children?: ReactNode }) {
 export const mdxComponents: Record<string, any> = {
   h2: H2,
   a: ({ href, children }: { href?: string; children?: ReactNode }) => (
-    <a href={href} target={href?.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
+    <a
+      href={href}
+      target={href?.startsWith("http") ? "_blank" : undefined}
+      rel="noreferrer"
+    >
       {children}
     </a>
   ),
@@ -988,7 +1029,9 @@ export const mdxComponents: Record<string, any> = {
     </div>
   ),
   pre: Pre,
-  code: ({ children }: { children?: ReactNode }) => <code className="inline">{children}</code>,
+  code: ({ children }: { children?: ReactNode }) => (
+    <code className="inline">{children}</code>
+  ),
   Callout,
   Duo,
   Tabs,

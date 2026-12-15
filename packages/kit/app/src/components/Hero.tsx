@@ -18,7 +18,9 @@ const TONE_BG: Record<Band["tone"], string> = {
 export function Scale({ bands, max }: { bands: Band[]; max: number }) {
   const sorted = [...bands].sort((a, b) => a.min - b.min);
   const mark = useScoreMark();
-  const pct = mark ? Math.min(100, Math.round((mark.total / (mark.max || 1)) * 100)) : 0;
+  const pct = mark
+    ? Math.min(100, Math.round((mark.total / (mark.max || 1)) * 100))
+    : 0;
 
   return (
     <div className="scale">
@@ -36,7 +38,9 @@ export function Scale({ bands, max }: { bands: Band[]; max: number }) {
               flex: band.max - band.min + 1,
               background: TONE_BG[band.tone],
               boxShadow:
-                band.tone === "gold" ? "0 0 12px rgb(220 192 106 / .42)" : undefined,
+                band.tone === "gold"
+                  ? "0 0 12px rgb(220 192 106 / .42)"
+                  : undefined,
             }}
           />
         ))}
@@ -89,14 +93,22 @@ export function QuestionHero({
             <span>{title}</span>
           </div>
           <div className="spacer" />
-          <button type="button" className="ghost-btn" onClick={() => onNavigate("#/bank")}>
+          <button
+            type="button"
+            className="ghost-btn"
+            onClick={() => onNavigate("#/bank")}
+          >
             <List size={13} strokeWidth={1.8} aria-hidden="true" />
             切换题目
           </button>
           <button
             type="button"
             className="ghost-btn"
-            onClick={() => onNavigate(`#/records?question=${encodeURIComponent(question.id)}`)}
+            onClick={() =>
+              onNavigate(
+                `#/records?question=${encodeURIComponent(question.id)}`,
+              )
+            }
           >
             <FileText size={13} strokeWidth={1.8} aria-hidden="true" />
             本题 {recordCount} 条评分
@@ -107,7 +119,9 @@ export function QuestionHero({
           <div>
             <h1>{title}</h1>
             {subtitle && <p className="hero__sub">{subtitle}</p>}
-            {question.summary && <p className="hero__lead">{question.summary}</p>}
+            {question.summary && (
+              <p className="hero__lead">{question.summary}</p>
+            )}
           </div>
           <div className="level">
             <span className="level__tag">{question.level ?? "—"}</span>
@@ -115,7 +129,10 @@ export function QuestionHero({
               <span className="level__name">{question.levelLabel ?? "—"}</span>
               <span className="level__bars">
                 {[1, 2, 3, 4, 5].map((step) => (
-                  <i key={step} className={step <= levelValue ? "on" : undefined} />
+                  <i
+                    key={step}
+                    className={step <= levelValue ? "on" : undefined}
+                  />
                 ))}
               </span>
             </div>

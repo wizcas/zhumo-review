@@ -1,7 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { recordIdFor, summarize } from "../../shared/score.js";
-import type { RecordSummary, ScoreRecord, Scorecard } from "../../shared/types.js";
+import type {
+  RecordSummary,
+  ScoreRecord,
+  Scorecard,
+} from "../../shared/types.js";
 
 export function recordsDir(cwd: string): string {
   return path.join(cwd, "records");
@@ -43,12 +47,17 @@ export async function listRecordIds(cwd: string): Promise<string[]> {
   return walkIds(recordsDir(cwd));
 }
 
-export async function readRecord(cwd: string, id: string): Promise<ScoreRecord> {
+export async function readRecord(
+  cwd: string,
+  id: string,
+): Promise<ScoreRecord> {
   const file = recordPath(cwd, id);
   if (!fs.existsSync(file)) {
     throw new Error(`record "${id}" not found`);
   }
-  const raw = JSON.parse(await fs.promises.readFile(file, "utf8")) as ScoreRecord;
+  const raw = JSON.parse(
+    await fs.promises.readFile(file, "utf8"),
+  ) as ScoreRecord;
   return normalizeRecord(raw);
 }
 
@@ -108,7 +117,11 @@ export async function writeRecord(
   await fs.promises.mkdir(path.dirname(target), { recursive: true });
 
   const tmp = `${target}.tmp`;
-  await fs.promises.writeFile(tmp, `${JSON.stringify(record, null, 2)}\n`, "utf8");
+  await fs.promises.writeFile(
+    tmp,
+    `${JSON.stringify(record, null, 2)}\n`,
+    "utf8",
+  );
   await fs.promises.rename(tmp, target);
 
   if (currentId && currentId !== nextId) {
@@ -125,7 +138,10 @@ export async function writeRecord(
   return { id: nextId };
 }
 
-export async function deleteRecord(cwd: string, id: string): Promise<{ movedTo: string }> {
+export async function deleteRecord(
+  cwd: string,
+  id: string,
+): Promise<{ movedTo: string }> {
   const root = recordsDir(cwd);
   const file = recordPath(cwd, id);
   if (!fs.existsSync(file)) {

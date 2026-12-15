@@ -1,14 +1,7 @@
 /** Shared between the browser app and the node side. No runtime imports. */
 
 export type Tone =
-  | "accent"
-  | "gold"
-  | "green"
-  | "purple"
-  | "blue"
-  | "amber"
-  | "gray"
-  | "red";
+  "accent" | "gold" | "green" | "purple" | "blue" | "amber" | "gray" | "red";
 
 export interface ScoreItem {
   id: string;

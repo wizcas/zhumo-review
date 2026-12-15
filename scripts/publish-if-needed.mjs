@@ -16,13 +16,21 @@ if (pkg.name !== name) {
   process.exit(1);
 }
 
-const shell = process.platform === "win32";
+const isWindows = process.platform === "win32";
 const spec = `${name}@${pkg.version}`;
 
-const existing = spawnSync("npm", ["view", spec, "version", "--json"], {
-  encoding: "utf8",
-  shell,
-});
+function runNpm(args, options = {}) {
+  if (isWindows) {
+    return spawnSync(`npm ${args.join(" ")}`, {
+      encoding: "utf8",
+      ...options,
+      shell: true,
+    });
+  }
+  return spawnSync("npm", args, { encoding: "utf8", ...options });
+}
+
+const existing = runNpm(["view", spec, "version", "--json"]);
 
 if (existing.status === 0 && existing.stdout.trim()) {
   console.log(`${spec} is already published; skipping`);
@@ -39,11 +47,9 @@ if (
 }
 
 console.log(`publishing ${spec}`);
-const published = spawnSync(
-  "npm",
-  ["publish", "--access", "public", "--provenance"],
-  { stdio: "inherit", shell },
-);
+const published = runNpm(["publish", "--access", "public", "--provenance"], {
+  stdio: "inherit",
+});
 
 if (published.status !== 0) {
   process.exit(published.status ?? 1);

@@ -51,10 +51,16 @@ export function App() {
 
   return (
     <>
-      <TopBar route={route} onNavigate={navigate} title={config.title ?? PRODUCT_NAME} />
+      <TopBar
+        route={route}
+        onNavigate={navigate}
+        title={config.title ?? PRODUCT_NAME}
+      />
 
       <div className={`app${showDock ? " has-dock" : ""}`}>
-        {route.name === "home" && <HomePage questions={metas} onNavigate={navigate} />}
+        {route.name === "home" && (
+          <HomePage questions={metas} onNavigate={navigate} />
+        )}
 
         {route.name === "bank" && (
           <BankPage questions={metas} records={records} onNavigate={navigate} />
@@ -80,7 +86,11 @@ export function App() {
       </div>
 
       {route.name === "question" && entry && (
-        <ScoreDock question={entry.meta} recordId={route.record} onClose={closeDock} />
+        <ScoreDock
+          question={entry.meta}
+          recordId={route.record}
+          onClose={closeDock}
+        />
       )}
 
       {route.name === "question" && entry && (

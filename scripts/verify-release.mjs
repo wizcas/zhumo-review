@@ -37,4 +37,6 @@ for (const relative of files) {
 
 if (failed) process.exit(1);
 
-console.log(`release ${tag}: root, zhumoben and create-zhumoben are all at ${expected}`);
+console.log(
+  `release ${tag}: root, zhumoben and create-zhumoben are all at ${expected}`,
+);
