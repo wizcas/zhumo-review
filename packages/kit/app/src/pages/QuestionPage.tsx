@@ -42,9 +42,13 @@ function initialLanguage(
 export function QuestionPage({
   entry,
   onNavigate,
+  onTocOpen,
+  dockOpen = false,
 }: {
   entry: QuestionEntry;
   onNavigate: (hash: string) => void;
+  onTocOpen?: () => void;
+  dockOpen?: boolean;
 }) {
   const [Content, setContent] = useState<ComponentType | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -109,7 +113,12 @@ export function QuestionPage({
 
       <div className="wrap">
         <div className="layout">
-          <Toc chapters={entry.meta.chapters} ready={Boolean(Content)} />
+          <Toc
+            chapters={entry.meta.chapters}
+            ready={Boolean(Content)}
+            onOpen={onTocOpen}
+            dockOpen={dockOpen}
+          />
 
           <article className="article">
             {error && <div className="notice">题目加载失败：{error}</div>}

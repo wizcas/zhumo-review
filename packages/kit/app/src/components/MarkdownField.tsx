@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
-import { EditorView } from "@codemirror/view";
+import { indentLess, indentMore } from "@codemirror/commands";
+import { Prec } from "@codemirror/state";
+import { EditorView, keymap } from "@codemirror/view";
 import { markdownFieldClass, markdownFieldExtensions } from "../lib/md-editor";
 
 /**
@@ -16,6 +18,67 @@ import { markdownFieldClass, markdownFieldExtensions } from "../lib/md-editor";
  * caret and drop an input method's composition. `value` is therefore only adopted while the field does not have the
  * focus (a record was reloaded, "新建" was pressed) and again when it is left.
  */
+
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled]):not([type='hidden'])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[contenteditable='true']",
+  "[tabindex]:not([tabindex='-1'])",
+].join(", ");
+
+function focusableFields(): HTMLElement[] {
+  const seen = new Set<HTMLElement>();
+  const fields: HTMLElement[] = [];
+  for (const element of document.querySelectorAll<HTMLElement>(
+    FOCUSABLE_SELECTOR,
+  )) {
+    if (seen.has(element)) continue;
+    seen.add(element);
+    // CodeMirror marks its contenteditable with tabindex="-1"; it is still where Tab starts.
+    if (element.tabIndex < 0 && !element.isContentEditable) continue;
+    if (element.getClientRects().length === 0) continue;
+    if (element.closest("[hidden], [inert]")) continue;
+    fields.push(element);
+  }
+  return fields;
+}
+
+/** Tab / Shift+Tab leave the mini editor instead of indenting, so a form can be walked with the keyboard. */
+function moveFocus(view: EditorView, direction: 1 | -1): boolean {
+  const fields = focusableFields();
+  const active = document.activeElement;
+  const index = fields.findIndex(
+    (element) =>
+      element === view.contentDOM ||
+      (active instanceof Node && element.contains(active)),
+  );
+  if (index < 0) return false;
+  const target = fields[index + direction];
+  if (!target) return false;
+  target.focus();
+  return true;
+}
+
+const FIELD_NAVIGATION_KEYMAP = Prec.highest(
+  keymap.of([
+    {
+      key: "Tab",
+      run: (view) => moveFocus(view, 1),
+      preventDefault: true,
+    },
+    {
+      key: "Shift-Tab",
+      run: (view) => moveFocus(view, -1),
+      preventDefault: true,
+    },
+    // Indentation stays available without taking over Tab.
+    { key: "Mod-]", run: indentMore, preventDefault: true },
+    { key: "Mod-[", run: indentLess, preventDefault: true },
+  ]),
+);
 
 /** One object for good: a new one on every render would make the editor reconfigure itself on every keystroke. */
 const FIELD_BASIC_SETUP = {
@@ -84,9 +147,14 @@ export function MarkdownField({
 
   const extensions = useMemo(
     () => [
+      FIELD_NAVIGATION_KEYMAP,
       ...markdownFieldExtensions,
       EditorView.lineWrapping,
-      EditorView.contentAttributes.of({ "aria-label": ariaLabel }),
+      EditorView.contentAttributes.of({
+        "aria-label": ariaLabel,
+        "aria-description":
+          "Tab 移到下一项，Shift+Tab 移到上一项；Ctrl/Cmd+] 增加缩进，Ctrl/Cmd+[ 减少缩进",
+      }),
     ],
     [ariaLabel],
   );
@@ -108,6 +176,7 @@ export function MarkdownField({
         onChange={handleChange}
         theme="none"
         autoFocus={autoFocus}
+        indentWithTab={false}
         extensions={extensions}
         basicSetup={FIELD_BASIC_SETUP}
         placeholder={placeholder}

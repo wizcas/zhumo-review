@@ -1,6 +1,8 @@
 import { BookOpen, FileText, GitHub, Home } from "react-feather";
 import { PRODUCT_HOMEPAGE } from "../../../shared/brand";
+import type { QuestionMeta, RecordSummary } from "../../../shared/types";
 import type { Route } from "../lib/router";
+import { GlobalSearch } from "./GlobalSearch";
 
 const ITEMS: Array<{
   key: Route["name"];
@@ -18,11 +20,15 @@ export function TopBar({
   onNavigate,
   title,
   saved,
+  questions,
+  records,
 }: {
   route: Route;
   onNavigate: (hash: string) => void;
   title: string;
   saved?: string;
+  questions: QuestionMeta[];
+  records: RecordSummary[];
 }) {
   const active = route.name === "question" ? "bank" : route.name;
 
@@ -60,13 +66,21 @@ export function TopBar({
             key={item.key}
             type="button"
             className={`nav__item${active === item.key ? " is-on" : ""}`}
+            aria-label={item.label}
+            title={item.label}
             onClick={() => onNavigate(item.hash)}
           >
             <item.Icon size={14} strokeWidth={1.8} aria-hidden="true" />
-            {item.label}
+            <span className="nav__text">{item.label}</span>
           </button>
         ))}
       </nav>
+
+      <GlobalSearch
+        questions={questions}
+        records={records}
+        onNavigate={onNavigate}
+      />
 
       <div className="topbar__right">
         <span className="status">
