@@ -928,7 +928,7 @@ function TestingDownload({ label = "下载测试数据包" }: { label?: string }
 
 function RubricTable({ card }: { card: Scorecard }) {
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" data-rubric-table>
       <table className="tbl">
         <thead>
           <tr>
@@ -940,7 +940,11 @@ function RubricTable({ card }: { card: Scorecard }) {
         <tbody>
           {card.groups.flatMap((group) =>
             group.items.map((item) => (
-              <tr key={item.id}>
+              <tr
+                key={item.id}
+                id={`rubric-${item.id}`}
+                data-rubric-row={item.id}
+              >
                 <td>{item.label}</td>
                 <td>
                   <span className="num">{item.max}</span>

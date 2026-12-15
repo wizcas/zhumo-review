@@ -21,6 +21,8 @@ import { api, copyText, download } from "../lib/api";
 import { currentTime, percent, today } from "../lib/format";
 import { setScoreMark } from "../lib/score-mark";
 import { parseDurationMinutes } from "../lib/timer";
+import { scrollToRubricTarget } from "../lib/rubric-link";
+import { CriterionHint } from "./CriterionHint";
 import { MarkdownField } from "./MarkdownField";
 import { Timer } from "./Timer";
 
@@ -102,10 +104,13 @@ export function ScoreDock({
   question,
   recordId,
   onClose,
+  onRevealTarget,
 }: {
   question: QuestionMeta;
   recordId?: string;
   onClose: () => void;
+  /** Called before scrolling to a criterion so a narrow-screen drawer can get out of the way. */
+  onRevealTarget?: () => void;
 }) {
   const [record, setRecord] = useState<ScoreRecord | null>(null);
   const [savedId, setSavedId] = useState<string | null>(recordId ?? null);
@@ -113,9 +118,12 @@ export function ScoreDock({
   const [error, setError] = useState<string | null>(null);
   const [dirtyToken, setDirtyToken] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openCriterion, setOpenCriterion] = useState<string | null>(null);
 
   const savedIdRef = useRef<string | null>(recordId ?? null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const openCriterionRef = useRef<string | null>(null);
+  openCriterionRef.current = openCriterion;
 
   useEffect(() => {
     let alive = true;
@@ -201,7 +209,17 @@ export function ScoreDock({
         if (record) void save(record);
         return;
       }
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        // First Escape only closes an open criterion popover; the next one closes the scorecard.
+        if (openCriterionRef.current) {
+          event.preventDefault();
+          setOpenCriterion(null);
+          return;
+        }
+        // Let an open search palette or narrow-screen TOC popover consume the first Escape.
+        if (document.querySelector("[data-search-popover], .toc-pop")) return;
+        onClose();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -288,6 +306,17 @@ export function ScoreDock({
     patch({ manual: { ...(record.manual ?? {}), [fieldId]: value } });
   };
 
+  const jumpToCriterion = (element: HTMLElement) => {
+    onRevealTarget?.();
+    const scroll = () => scrollToRubricTarget(element);
+    if (window.innerWidth < 1180) {
+      // Let the drawer start leaving before scrolling the article behind it.
+      window.requestAnimationFrame(() => window.requestAnimationFrame(scroll));
+    } else {
+      scroll();
+    }
+  };
+
   const { total, filled, count, max } = totalOf(
     question.scorecard,
     record.scores,
@@ -329,7 +358,8 @@ export function ScoreDock({
         <button
           type="button"
           className="dock__close"
-          aria-label="收起"
+          aria-label="收起评分表"
+          title="收起评分表（]）"
           onClick={onClose}
         >
           ✕
@@ -409,7 +439,14 @@ export function ScoreDock({
                   key={item.id}
                 >
                   <div className="item__row">
-                    <span className="item__label">{item.label}</span>
+                    <CriterionHint
+                      item={item}
+                      open={openCriterion === item.id}
+                      onOpenChange={(next) =>
+                        setOpenCriterion(next ? item.id : null)
+                      }
+                      onJump={jumpToCriterion}
+                    />
                     <input
                       className="item__score"
                       type="number"

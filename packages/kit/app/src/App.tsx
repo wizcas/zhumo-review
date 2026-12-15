@@ -6,6 +6,8 @@ import type { RecordSummary } from "../../shared/types";
 import { TopBar } from "./components/TopBar";
 import { ScoreDock } from "./components/ScoreDock";
 import { api } from "./lib/api";
+import { isEditableTarget } from "./lib/keyboard";
+import { closeTocPopover } from "./lib/overlays";
 import { navigate, useRoute } from "./lib/router";
 import { HomePage } from "./pages/HomePage";
 import { BankPage } from "./pages/BankPage";
@@ -16,6 +18,7 @@ export function App() {
   const route = useRoute();
   const [records, setRecords] = useState<RecordSummary[]>([]);
   const [dockClosed, setDockClosed] = useState(false);
+  const [narrowDockOpen, setNarrowDockOpen] = useState(false);
 
   const metas = useMemo(() => questionEntries.map((entry) => entry.meta), []);
   const entry =
@@ -41,13 +44,66 @@ export function App() {
   }, [dockClosed]);
 
   useEffect(() => {
-    document.body.classList.remove("dock-open");
+    document.body.classList.toggle("dock-open", narrowDockOpen);
+  }, [narrowDockOpen]);
+
+  useEffect(() => {
+    setNarrowDockOpen(false);
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [route.name, routeQuestionId]);
 
+  // `]` toggles the scorecard; single-key shortcuts stay out of text fields and editors.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.key !== "]"
+      ) {
+        return;
+      }
+      if (route.name !== "question" || !entry) return;
+      if (isEditableTarget(event.target)) return;
+      if (document.querySelector("[data-search-popover]")) return;
+
+      event.preventDefault();
+      closeTocPopover();
+      if (window.innerWidth >= 1180) {
+        setDockClosed((closed) => !closed);
+      } else if (narrowDockOpen) {
+        setNarrowDockOpen(false);
+      } else {
+        setDockClosed(false);
+        setNarrowDockOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [route.name, entry, narrowDockOpen]);
+
   const closeDock = () => {
     if (window.innerWidth >= 1180) setDockClosed(true);
-    else document.body.classList.remove("dock-open");
+    else setNarrowDockOpen(false);
+  };
+
+  const openDock = () => {
+    closeTocPopover();
+    if (window.innerWidth >= 1180) {
+      setDockClosed(false);
+    } else {
+      setDockClosed(false);
+      setNarrowDockOpen(true);
+    }
+  };
+
+  const revealTarget = () => {
+    if (window.innerWidth < 1180) setNarrowDockOpen(false);
+  };
+
+  const openToc = () => {
+    if (window.innerWidth < 1180) setNarrowDockOpen(false);
   };
 
   return (
@@ -56,6 +112,8 @@ export function App() {
         route={route}
         onNavigate={navigate}
         title={config.title ?? PRODUCT_NAME}
+        questions={metas}
+        records={records}
       />
 
       <div className={`app${showDock ? " has-dock" : ""}`}>
@@ -77,7 +135,12 @@ export function App() {
 
         {route.name === "question" &&
           (entry ? (
-            <QuestionPage entry={entry} onNavigate={navigate} />
+            <QuestionPage
+              entry={entry}
+              onNavigate={navigate}
+              onTocOpen={openToc}
+              dockOpen={narrowDockOpen}
+            />
           ) : (
             <div className="page">
               <h1 className="page__title">题目不存在</h1>
@@ -91,6 +154,7 @@ export function App() {
           question={entry.meta}
           recordId={route.record}
           onClose={closeDock}
+          onRevealTarget={revealTarget}
         />
       )}
 
@@ -98,12 +162,11 @@ export function App() {
         <button
           type="button"
           className="dock-fab"
-          onClick={() => {
-            if (window.innerWidth >= 1180) setDockClosed(false);
-            else document.body.classList.add("dock-open");
-          }}
+          title="打开评分表（]）"
+          onClick={openDock}
         >
           ✎ 评分表
+          <kbd>]</kbd>
         </button>
       )}
 
