@@ -66,6 +66,8 @@ export interface QuestionTestingInfo {
 export interface QuestionFrontmatter {
   title: string;
   subtitle?: string;
+  /** Job role this question belongs to. Each question has at most one role. */
+  role?: string;
   /** Localized title keyed by standard i18n language codes, e.g. zh, en. */
   titleI18n?: Record<string, string>;
   /** Localized subtitle keyed by standard i18n language codes, e.g. zh, en. */
@@ -157,6 +159,8 @@ export type ExportFormat = "json" | "md" | "html";
 export interface KitConfig {
   title?: string;
   description?: string;
+  /** Project repository URL, linked from the header when set. */
+  repoUrl?: string;
   /** Port of the packaged/release build. */
   port?: number;
   /** Port used by `zhumo dev`. Defaults to 5901. */

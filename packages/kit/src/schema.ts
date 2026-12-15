@@ -159,6 +159,11 @@ const localizedTextSchema = z
 export const frontmatterSchema = z.object({
   title: z.string().min(1),
   subtitle: z.string().optional(),
+  role: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || undefined),
   titleI18n: localizedTextSchema.optional(),
   subtitleI18n: localizedTextSchema.optional(),
   level: z.string().optional(),

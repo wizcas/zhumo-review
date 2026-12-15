@@ -67,8 +67,9 @@ export function GlobalSearch({
     () =>
       new Fuse(questions, {
         keys: [
-          { name: "title", weight: 0.7 },
-          { name: "tags", weight: 0.3 },
+          { name: "title", weight: 0.65 },
+          { name: "role", weight: 0.25 },
+          { name: "tags", weight: 0.2 },
         ],
         threshold: 0.38,
         ignoreLocation: true,
@@ -399,6 +400,7 @@ export function GlobalSearch({
                             </span>
                             <span className="search-option__meta">
                               {[
+                                question.role,
                                 question.level,
                                 question.stack,
                                 question.tags.length

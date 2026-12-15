@@ -14,8 +14,10 @@ export async function loadConfig(cwd: string): Promise<KitConfig> {
   const jsonFile = path.join(cwd, "kit.config.json");
   if (fs.existsSync(jsonFile)) {
     try {
-      return JSON.parse(fs.readFileSync(jsonFile, "utf8")) as KitConfig;
+      const config = JSON.parse(fs.readFileSync(jsonFile, "utf8")) as KitConfig;
+      return validateConfig(config, "kit.config.json");
     } catch (error) {
+      if (error instanceof InvalidConfigError) throw error;
       throw new Error(
         `kit.config.json is not valid JSON: ${(error as Error).message}`,
         {
@@ -34,8 +36,9 @@ export async function loadConfig(cwd: string): Promise<KitConfig> {
         { default?: KitConfig } | KitConfig;
       const config =
         (mod as { default?: KitConfig }).default ?? (mod as KitConfig);
-      return config ?? {};
+      return validateConfig(config ?? {}, name);
     } catch (error) {
+      if (error instanceof InvalidConfigError) throw error;
       throw new Error(`${name} failed to load: ${(error as Error).message}`, {
         cause: error,
       });
@@ -43,4 +46,36 @@ export async function loadConfig(cwd: string): Promise<KitConfig> {
   }
 
   return {};
+}
+
+class InvalidConfigError extends Error {}
+
+export function validateConfig(config: KitConfig, source: string): KitConfig {
+  if (config.repoUrl === undefined) return config;
+  if (typeof config.repoUrl !== "string") {
+    throw new InvalidConfigError(
+      `${source}: "repoUrl" must be a valid http(s) URL`,
+    );
+  }
+
+  const repoUrl = config.repoUrl.trim();
+  if (repoUrl.length === 0) {
+    return { ...config, repoUrl: undefined };
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(repoUrl);
+  } catch {
+    throw new InvalidConfigError(
+      `${source}: "repoUrl" must be a valid http(s) URL, got "${repoUrl}"`,
+    );
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new InvalidConfigError(
+      `${source}: "repoUrl" must be a valid http(s) URL, got "${repoUrl}"`,
+    );
+  }
+
+  return { ...config, repoUrl };
 }

@@ -21,7 +21,7 @@ description: "为朱墨本（Zhumo Review）题库新增、重写或导入题目
 
 1. **确定 id**：用简短的小写英文/数字/连字符 slug，例如 `dialectmark-tokenizer`。只允许 `[a-zA-Z0-9._-]`。目录已存在时先确认，不要直接覆盖。
 2. **补齐关键信息**（能从用户输入或源文件推导的就不要反复追问）：
-   - 标题、副标题、难度（`level` 如 L3，`levelLabel` 如 中级）、时长、技术栈、形式、标签、一句话 summary
+   - 标题、副标题、岗位（`role`，每个题目只属于一个岗位，例如 前端工程师 / 后端工程师；未指定时写 `未分类`）、难度（`level` 如 L3，`levelLabel` 如 中级）、时长、技术栈、形式、标签、一句话 summary
    - 每种题面语言的标题和副标题（写入 `titleI18n` / `subtitleI18n`，key 使用标准 i18n 语言代码如 `zh`、`en`、`zh-CN`，与题面 `<Tab label="…" lang="…">` 的 `lang` 属性一致；`label` 继续显示“中文”“English”等自然语言）；用户没提供时由你直接翻译或编写补齐，不要留空，完成后告诉用户已补充哪些语言的标题/副标题
    - 候选人题目要求（中文 + 英文两版）
    - 环境准备内容（面试前发给候选人的准备事项）
@@ -35,6 +35,7 @@ description: "为朱墨本（Zhumo Review）题库新增、重写或导入题目
    ```
    然后编辑 `questions/<id>/question.mdx` 和 `scorecard.json`。也可以直接写文件，但格式必须与模板一致。
 4. **写 `question.mdx`**，至少包含：
+   - frontmatter 的 `role`：填写该题所属岗位；每个题目只属于一个岗位，不要写成数组。用户没有指定时保留 `未分类`。
    - frontmatter 的 `titleI18n` / `subtitleI18n`：为题目里出现的每一种语言提供标题和副标题，key 使用标准 i18n 语言代码（如 `zh`、`en`），与题面 `<Tab lang="…">` 一致。只改已有题目、给题目新增语言时，也要同步给新语言补上 `<Tab label="…" lang="…">` 的 `lang` 以及对应标题和副标题，不能只加正文 Tab。
    - `## 面试安排`：用一个 `<CopyBlock title="环境准备" copyLabel="复制发给候选人">` 包裹环境准备，内部用 `<Tabs>` 和两个 `<Tab>`（`<Tab label="中文" lang="zh">` / `<Tab label="English" lang="en">`）切换中英文；如果需要，再加开场话术 `<Callout>`。
    - `## 题目`：

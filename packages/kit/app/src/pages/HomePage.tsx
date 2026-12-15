@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight } from "react-feather";
+import { groupQuestionsByRole } from "../../../shared/roles";
 import type { QuestionMeta, RecordSummary } from "../../../shared/types";
 import { api } from "../lib/api";
 import { questionHref } from "../lib/router";
@@ -21,10 +22,11 @@ export function HomePage({
       .catch((cause) => setError((cause as Error).message));
   }, []);
 
-  const tags = useMemo(
-    () => new Set(questions.flatMap((question) => question.tags)),
+  const roleGroups = useMemo(
+    () => groupQuestionsByRole(questions),
     [questions],
   );
+  const roleCount = roleGroups.filter((group) => !group.uncategorized).length;
   const lastWrite = records[0]?.updatedAt?.slice(0, 10) ?? "—";
 
   return (
@@ -46,12 +48,12 @@ export function HomePage({
               <span>Questions</span>
             </div>
             <div>
-              <b>{records.length}</b>
-              <span>Records</span>
+              <b>{roleCount}</b>
+              <span>Roles</span>
             </div>
             <div>
-              <b>{tags.size}</b>
-              <span>Tags</span>
+              <b>{records.length}</b>
+              <span>Records</span>
             </div>
             <div>
               <b>{lastWrite}</b>
@@ -62,9 +64,83 @@ export function HomePage({
       </section>
 
       <div className="home-body">
-        <section>
+        <section className="home-roles" aria-labelledby="home-roles-title">
           <div className="block__head">
-            <h2 className="block__title">最近评分</h2>
+            <h2 className="block__title" id="home-roles-title">
+              按岗位看题
+            </h2>
+            <button
+              type="button"
+              className="block__more"
+              onClick={() => onNavigate("#/bank")}
+            >
+              全部 {questions.length} 题
+              <ArrowRight size={12} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          </div>
+
+          {questions.length === 0 && <p className="empty">题库还是空的。</p>}
+
+          {roleGroups.length > 0 && (
+            <div className="role-groups">
+              {roleGroups.map((group) => (
+                <section
+                  key={group.role}
+                  className={`role-group${group.uncategorized ? " is-uncategorized" : ""}`}
+                >
+                  <div className="role-group__head">
+                    <h3 className="role-group__title">{group.role}</h3>
+                    <span className="role-group__count">
+                      {group.questions.length} 题
+                    </span>
+                  </div>
+                  <div className="role-group__list">
+                    {group.questions.map((question) => (
+                      <button
+                        key={question.id}
+                        type="button"
+                        className="role-question"
+                        onClick={() => onNavigate(questionHref(question.id))}
+                      >
+                        <span className="role-question__main">
+                          <span className="role-question__title">
+                            {question.title}
+                          </span>
+                          {question.subtitle && (
+                            <span className="role-question__sub">
+                              {question.subtitle}
+                            </span>
+                          )}
+                        </span>
+                        <span className="role-question__meta">
+                          {[
+                            question.level,
+                            question.duration,
+                            `${question.scorecard.max} 分`,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                        <ArrowRight
+                          className="role-question__arrow"
+                          size={14}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="home-recent" aria-labelledby="home-recent-title">
+          <div className="block__head">
+            <h2 className="block__title" id="home-recent-title">
+              最近评分
+            </h2>
             <button
               type="button"
               className="block__more"
@@ -80,68 +156,36 @@ export function HomePage({
             <p className="empty">还没有评分记录。</p>
           )}
 
-          {records.slice(0, 4).map((record) => (
-            <button
-              key={record.id}
-              type="button"
-              className="row-link"
-              onClick={() =>
-                onNavigate(questionHref(record.questionId, record.id))
-              }
-            >
-              <div className="row-link__main">
-                <div className="row-link__title">
-                  {record.candidate || "未命名"} · {record.questionTitle}
-                </div>
-                <div className="row-link__meta">
-                  {record.date} {record.time} · {record.interviewer || "—"}
-                </div>
-              </div>
-              <span className="badge" data-tone={record.tone}>
-                {record.band}
-              </span>
-              <div className="row-link__score">
-                {record.total}
-                <small>/{record.max}</small>
-              </div>
-            </button>
-          ))}
-        </section>
-
-        <section>
-          <div className="block__head">
-            <h2 className="block__title">题库</h2>
-            <button
-              type="button"
-              className="block__more"
-              onClick={() => onNavigate("#/bank")}
-            >
-              全部 {questions.length} 题
-              <ArrowRight size={12} strokeWidth={1.8} aria-hidden="true" />
-            </button>
-          </div>
-
-          {questions.length === 0 && <p className="empty">题库还是空的。</p>}
-
-          {questions.slice(0, 5).map((question) => (
-            <button
-              key={question.id}
-              type="button"
-              className="row-link"
-              onClick={() => onNavigate(questionHref(question.id))}
-            >
-              <div className="row-link__main">
-                <div className="row-link__title">{question.title}</div>
-                <div className="row-link__meta">
-                  {question.level ?? "—"} · {question.duration ?? "—"} ·{" "}
-                  {question.scorecard.max} 分
-                </div>
-              </div>
-              <span className="badge" data-tone="gray">
-                {question.chapters.length} 章
-              </span>
-            </button>
-          ))}
+          {records.length > 0 && (
+            <div className="home-records">
+              {records.slice(0, 4).map((record) => (
+                <button
+                  key={record.id}
+                  type="button"
+                  className="row-link"
+                  onClick={() =>
+                    onNavigate(questionHref(record.questionId, record.id))
+                  }
+                >
+                  <div className="row-link__main">
+                    <div className="row-link__title">
+                      {record.candidate || "未命名"} · {record.questionTitle}
+                    </div>
+                    <div className="row-link__meta">
+                      {record.date} {record.time} · {record.interviewer || "—"}
+                    </div>
+                  </div>
+                  <span className="badge" data-tone={record.tone}>
+                    {record.band}
+                  </span>
+                  <div className="row-link__score">
+                    {record.total}
+                    <small>/{record.max}</small>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </>
