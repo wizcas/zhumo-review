@@ -26,6 +26,29 @@ import { Timer } from "./Timer";
 registerLocale("zh-CN", zhCN);
 
 const DATE_FORMAT = "yyyy-MM-dd HH:mm";
+const INTERVIEWER_STORAGE_KEY = "zhumo-review:interviewer";
+
+function readStoredInterviewer(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(INTERVIEWER_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function storeInterviewer(name: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (name.trim()) {
+      window.localStorage.setItem(INTERVIEWER_STORAGE_KEY, name);
+    } else {
+      window.localStorage.removeItem(INTERVIEWER_STORAGE_KEY);
+    }
+  } catch {
+    // localStorage may be unavailable (private mode or blocked storage).
+  }
+}
 
 function toDate(date: string, time: string): Date {
   const parsed = parse(`${date} ${time || "00:00"}`, DATE_FORMAT, new Date());
@@ -49,7 +72,7 @@ function draft(question: QuestionMeta): ScoreRecord {
     questionId: question.id,
     questionTitle: question.title,
     candidate: "",
-    interviewer: "",
+    interviewer: readStoredInterviewer(),
     date: today(),
     time: currentTime(),
     scores: emptyScores(question.scorecard),
@@ -103,6 +126,7 @@ export function ScoreDock({
         if (recordId) {
           const loaded = await api.record(recordId);
           if (!alive) return;
+          if (loaded.interviewer.trim()) storeInterviewer(loaded.interviewer);
           savedIdRef.current = recordId;
           setSavedId(recordId);
           setRecord(loaded);
@@ -118,6 +142,7 @@ export function ScoreDock({
         if (latest) {
           const loaded = await api.record(latest.id);
           if (!alive) return;
+          if (loaded.interviewer.trim()) storeInterviewer(loaded.interviewer);
           savedIdRef.current = latest.id;
           setSavedId(latest.id);
           setRecord(loaded);
@@ -334,7 +359,10 @@ export function ScoreDock({
             <input
               value={record.interviewer}
               placeholder="你的名字"
-              onChange={(event) => patch({ interviewer: event.target.value })}
+              onChange={(event) => {
+                storeInterviewer(event.target.value);
+                patch({ interviewer: event.target.value });
+              }}
             />
           </label>
           <label className="field">
@@ -363,61 +391,50 @@ export function ScoreDock({
           </label>
         </div>
 
-        {question.scorecard.groups.map((group) => {
-          const groupTotal = group.items.reduce((sum, item) => {
-            const value = record.scores[item.id]?.score;
-            return sum + (typeof value === "number" ? value : 0);
-          }, 0);
-          const groupMax = group.items.reduce((sum, item) => sum + item.max, 0);
-
-          return (
-            <div className="group" key={group.id}>
-              <div className="group__head">
-                <span>{group.title}</span>
-                <b>
-                  {groupTotal} / {groupMax}
-                </b>
-              </div>
-              {group.items.map((item) => {
-                const entry = record.scores[item.id];
-                const filledItem = typeof entry?.score === "number";
-                return (
-                  <div
-                    className={`item${filledItem ? " is-filled" : ""}`}
-                    key={item.id}
-                  >
-                    <div className="item__row">
-                      <span className="item__label">{item.label}</span>
-                      <input
-                        className="item__score"
-                        type="number"
-                        min={0}
-                        max={item.max}
-                        placeholder="—"
-                        value={
-                          typeof entry?.score === "number"
-                            ? String(entry.score)
-                            : ""
-                        }
-                        onChange={(event) =>
-                          setScore(item.id, event.target.value, item.max)
-                        }
-                      />
-                      <span className="item__max">/ {item.max}</span>
-                    </div>
-                    <MarkdownField
-                      variant="note"
-                      ariaLabel={`评分理由：${item.label}`}
-                      placeholder="理由 / 证据（可选）"
-                      value={entry?.note ?? ""}
-                      onChange={(note) => setNote(item.id, note)}
+        <div className="record-section">
+          <div className="record-section__head">
+            评分 <span>{`共 ${count} 项 · 满分 ${max}`}</span>
+          </div>
+          {question.scorecard.groups.flatMap((group) =>
+            group.items.map((item) => {
+              const entry = record.scores[item.id];
+              const filledItem = typeof entry?.score === "number";
+              return (
+                <div
+                  className={`item${filledItem ? " is-filled" : ""}`}
+                  key={item.id}
+                >
+                  <div className="item__row">
+                    <span className="item__label">{item.label}</span>
+                    <input
+                      className="item__score"
+                      type="number"
+                      min={0}
+                      max={item.max}
+                      placeholder="?"
+                      value={
+                        typeof entry?.score === "number"
+                          ? String(entry.score)
+                          : ""
+                      }
+                      onChange={(event) =>
+                        setScore(item.id, event.target.value, item.max)
+                      }
                     />
+                    <span className="item__max">/ {item.max}</span>
                   </div>
-                );
-              })}
-            </div>
-          );
-        })}
+                  <MarkdownField
+                    variant="note"
+                    ariaLabel={`评分理由：${item.label}`}
+                    placeholder="理由 / 证据（可选）"
+                    value={entry?.note ?? ""}
+                    onChange={(note) => setNote(item.id, note)}
+                  />
+                </div>
+              );
+            }),
+          )}
+        </div>
 
         {question.scorecard.observations &&
           question.scorecard.observations.length > 0 && (
