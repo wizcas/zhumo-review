@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0](https://github.com/wizcas/zhumo-review/compare/v0.2.0...v0.3.0) (2026-12-15)
+
+
+### Features
+
+* **scorecard:** default timer to question duration with per-question custom minutes ([#19](https://github.com/wizcas/zhumo-review/issues/19)) ([7e318c3](https://github.com/wizcas/zhumo-review/commit/7e318c379deff6b03f0ca70ec13cdefc98185976))
+* **scorecard:** flatten rating list, emphasize score inputs and remember interviewer ([#18](https://github.com/wizcas/zhumo-review/issues/18)) ([3f25b74](https://github.com/wizcas/zhumo-review/commit/3f25b746bc36028a6fbca0eda5d47eea26fb540b))
+* **toc:** nest third-level headings under chapters and skip tab headings ([#20](https://github.com/wizcas/zhumo-review/issues/20)) ([95fee1f](https://github.com/wizcas/zhumo-review/commit/95fee1f2d202570a51204998b54425b5807851b5))
+* **ui:** improve scorecard guidance, TOC and global search ([#21](https://github.com/wizcas/zhumo-review/issues/21)) ([67914c4](https://github.com/wizcas/zhumo-review/commit/67914c4a6f1104bcb78cbb8a5a5b28cc6f18b180))
+
+
+### Bug Fixes
+
+* **export:** render scorecard row labels as bold text instead of headings ([#16](https://github.com/wizcas/zhumo-review/issues/16)) ([6a17c73](https://github.com/wizcas/zhumo-review/commit/6a17c7389392fdce7d6f954c0c8bd368cc83e0f5))
+* **ui:** improve reading contrast and polish card and checkbox styles ([#15](https://github.com/wizcas/zhumo-review/issues/15)) ([6d613ee](https://github.com/wizcas/zhumo-review/commit/6d613ee699eb72cdb7bc958362ed99f7d2bbdec5))
+
 ## [0.2.0](https://github.com/zhumoben/zhumoben/compare/v0.1.0...v0.2.0) (2026-12-15)
 
 
