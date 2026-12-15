@@ -363,61 +363,50 @@ export function ScoreDock({
           </label>
         </div>
 
-        {question.scorecard.groups.map((group) => {
-          const groupTotal = group.items.reduce((sum, item) => {
-            const value = record.scores[item.id]?.score;
-            return sum + (typeof value === "number" ? value : 0);
-          }, 0);
-          const groupMax = group.items.reduce((sum, item) => sum + item.max, 0);
-
-          return (
-            <div className="group" key={group.id}>
-              <div className="group__head">
-                <span>{group.title}</span>
-                <b>
-                  {groupTotal} / {groupMax}
-                </b>
-              </div>
-              {group.items.map((item) => {
-                const entry = record.scores[item.id];
-                const filledItem = typeof entry?.score === "number";
-                return (
-                  <div
-                    className={`item${filledItem ? " is-filled" : ""}`}
-                    key={item.id}
-                  >
-                    <div className="item__row">
-                      <span className="item__label">{item.label}</span>
-                      <input
-                        className="item__score"
-                        type="number"
-                        min={0}
-                        max={item.max}
-                        placeholder="—"
-                        value={
-                          typeof entry?.score === "number"
-                            ? String(entry.score)
-                            : ""
-                        }
-                        onChange={(event) =>
-                          setScore(item.id, event.target.value, item.max)
-                        }
-                      />
-                      <span className="item__max">/ {item.max}</span>
-                    </div>
-                    <MarkdownField
-                      variant="note"
-                      ariaLabel={`评分理由：${item.label}`}
-                      placeholder="理由 / 证据（可选）"
-                      value={entry?.note ?? ""}
-                      onChange={(note) => setNote(item.id, note)}
+        <div className="record-section">
+          <div className="record-section__head">
+            评分 <span>{`共 ${count} 项 · 满分 ${max}`}</span>
+          </div>
+          {question.scorecard.groups.flatMap((group) =>
+            group.items.map((item) => {
+              const entry = record.scores[item.id];
+              const filledItem = typeof entry?.score === "number";
+              return (
+                <div
+                  className={`item${filledItem ? " is-filled" : ""}`}
+                  key={item.id}
+                >
+                  <div className="item__row">
+                    <span className="item__label">{item.label}</span>
+                    <input
+                      className="item__score"
+                      type="number"
+                      min={0}
+                      max={item.max}
+                      placeholder="?"
+                      value={
+                        typeof entry?.score === "number"
+                          ? String(entry.score)
+                          : ""
+                      }
+                      onChange={(event) =>
+                        setScore(item.id, event.target.value, item.max)
+                      }
                     />
+                    <span className="item__max">/ {item.max}</span>
                   </div>
-                );
-              })}
-            </div>
-          );
-        })}
+                  <MarkdownField
+                    variant="note"
+                    ariaLabel={`评分理由：${item.label}`}
+                    placeholder="理由 / 证据（可选）"
+                    value={entry?.note ?? ""}
+                    onChange={(note) => setNote(item.id, note)}
+                  />
+                </div>
+              );
+            }),
+          )}
+        </div>
 
         {question.scorecard.observations &&
           question.scorecard.observations.length > 0 && (
