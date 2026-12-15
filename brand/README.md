@@ -2,12 +2,12 @@
 
 极简单色标识：**一页纸，夹着一枚书签**。
 
-- `zhumoben-mark.svg` — 主标识，一条闭合轮廓（单 path，无洞），`currentColor`
-- `zhumoben-mark-small.svg` — ≤24px 用的光学尺寸版（书签槽加宽）
-- `zhumoben-favicon.svg` — 圆角墨底 + 纸色页面，随系统深浅色反转
-- `zhumoben-mark-512.png` / `-1024.png` — 透明底位图（页）
-- `zhumoben-mark-512-inverse.png` / `-1024-inverse.png` — 透明底位图（纸，用于暗底）
-- `zhumoben-favicon-512.png` — 应用图标位图
+- `zhumo-review-mark.svg` — 主标识，一条闭合轮廓（单 path，无洞），`currentColor`
+- `zhumo-review-mark-small.svg` — ≤24px 用的光学尺寸版（书签槽加宽）
+- `zhumo-review-favicon.svg` — 圆角墨底 + 纸色页面，随系统深浅色反转
+- `zhumo-review-mark-512.png` / `-1024.png` — 透明底位图（页）
+- `zhumo-review-mark-512-inverse.png` / `-1024-inverse.png` — 透明底位图（纸，用于暗底）
+- `zhumo-review-favicon-512.png` — 应用图标位图
 - `preview.png` — 品牌预览页（尺寸、底色、顶栏实况、构成、备选）
 - `build_assets.py` / `geom.py` — 生成脚本（SVG 与 PNG 出自同一份几何定义）
 
@@ -25,7 +25,7 @@
 
 ```html
 <!-- 直接用文件：颜色由父级 color 决定 -->
-<img src="zhumoben-mark.svg" alt="朱墨本" width="32" height="32" />
+<img src="zhumo-review-mark.svg" alt="朱墨本" width="32" height="32" />
 ```
 
 ```tsx

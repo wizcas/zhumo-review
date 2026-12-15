@@ -44,7 +44,9 @@ async function listTestingFiles(
   return files;
 }
 
-export async function testingInfo(questionDir: string): Promise<QuestionTestingInfo | undefined> {
+export async function testingInfo(
+  questionDir: string,
+): Promise<QuestionTestingInfo | undefined> {
   const files = await listTestingFiles(questionDir);
   if (files.length === 0) return undefined;
   return {
@@ -53,7 +55,9 @@ export async function testingInfo(questionDir: string): Promise<QuestionTestingI
   };
 }
 
-export async function collectTestingEntries(questionDir: string): Promise<TestingEntry[]> {
+export async function collectTestingEntries(
+  questionDir: string,
+): Promise<TestingEntry[]> {
   const files = await listTestingFiles(questionDir);
   const entries: TestingEntry[] = [];
   for (const file of files) {
@@ -97,7 +101,8 @@ function dosDateTime(date: Date): { time: number; date: number } {
     (when.getHours() << 11) |
     (when.getMinutes() << 5) |
     Math.floor(when.getSeconds() / 2);
-  const day = ((year - 1980) << 9) | ((when.getMonth() + 1) << 5) | when.getDate();
+  const day =
+    ((year - 1980) << 9) | ((when.getMonth() + 1) << 5) | when.getDate();
   return { time, date: day };
 }
 

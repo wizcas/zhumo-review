@@ -11,8 +11,12 @@ import { createServer, build as viteBuild, preview as vitePreview } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { loadConfig } from "./server/config.js";
-import { loadAllQuestions, loadQuestion, listQuestionIds } from "./server/questions.js";
-import { zhumoben } from "./plugin.js";
+import {
+  loadAllQuestions,
+  loadQuestion,
+  listQuestionIds,
+} from "./server/questions.js";
+import { zhumoReview } from "./plugin.js";
 
 const pkgRoot = fileURLToPath(new URL("..", import.meta.url));
 const appRoot = path.join(pkgRoot, "app");
@@ -24,15 +28,15 @@ export const RELEASE_PORT = 5900;
 export const DEV_PORT = 5901;
 
 const HELP = `
-zhumoben — local-first interview question bank and scorecard
+Zhumo Review — local-first interview question bank and scorecard
 
 Usage:
-  zhumoben dev [--port 5901] [--open]
-  zhumoben build
-  zhumoben serve [--port 5900]
-  zhumoben init
-  zhumoben new-question <id>
-  zhumoben check [id]
+  zhumo dev [--port 5901] [--open]
+  zhumo build
+  zhumo serve [--port 5900]
+  zhumo init
+  zhumo new-question <id>
+  zhumo check [id]
 
 The current directory is your data project: questions/, records/ and
 kit.config.ts. Nothing leaves this machine.
@@ -63,7 +67,7 @@ async function main(): Promise<void> {
   if (command === "new-question") {
     const id = argv[1];
     if (!id) {
-      console.error("usage: zhumoben new-question <id>");
+      console.error("usage: zhumo new-question <id>");
       process.exitCode = 1;
       return;
     }
@@ -97,7 +101,9 @@ async function main(): Promise<void> {
 
 async function dev(cwd: string, args: string[]): Promise<void> {
   if (!fs.existsSync(appRoot)) {
-    throw new Error(`app assets are missing at ${appRoot}; the package is broken`);
+    throw new Error(
+      `app assets are missing at ${appRoot}; the package is broken`,
+    );
   }
 
   const config = await loadConfig(cwd);
@@ -105,8 +111,8 @@ async function dev(cwd: string, args: string[]): Promise<void> {
   const ids = await listQuestionIds(cwd);
   if (ids.length === 0) {
     console.warn(
-      `\n[zhumoben] no questions found in ${path.join(cwd, "questions")}\n` +
-        `           run "zhumoben init" or "zhumoben new-question <id>" first.\n`,
+      `\n[zhumo] no questions found in ${path.join(cwd, "questions")}\n` +
+        `           run "zhumo init" or "zhumo new-question <id>" first.\n`,
     );
   }
 
@@ -122,8 +128,8 @@ async function dev(cwd: string, args: string[]): Promise<void> {
     root: appRoot,
     configFile: false,
     envDir: false,
-    cacheDir: path.join(cwd, "node_modules", ".zhumoben"),
-    plugins: [react(), tailwindcss(), zhumoben({ cwd, config })],
+    cacheDir: path.join(cwd, "node_modules", ".zhumo-review"),
+    plugins: [react(), tailwindcss(), zhumoReview({ cwd, config })],
     server: {
       port,
       open,
@@ -134,7 +140,7 @@ async function dev(cwd: string, args: string[]): Promise<void> {
   await server.listen();
   server.printUrls();
   console.log(
-    `\n  zhumoben · ${config.title ?? "Interview Kit"}\n` +
+    `\n  zhumo · ${config.title ?? "Interview Kit"}\n` +
       `  dev     http://localhost:${port}\n` +
       `  release :${config.port ?? RELEASE_PORT}\n` +
       `  data    ${cwd}\n` +
@@ -146,7 +152,7 @@ async function assertQuestions(cwd: string): Promise<void> {
   try {
     await loadAllQuestions(cwd);
   } catch (error) {
-    console.error(`\n[zhumoben] ${(error as Error).message}\n`);
+    console.error(`\n[zhumo] ${(error as Error).message}\n`);
     process.exit(1);
   }
 }
@@ -161,13 +167,13 @@ async function buildStatic(cwd: string): Promise<void> {
     configFile: false,
     envDir: false,
     base: "./",
-    plugins: [react(), tailwindcss(), zhumoben({ cwd, config })],
+    plugins: [react(), tailwindcss(), zhumoReview({ cwd, config })],
     build: { outDir, emptyOutDir: true },
   });
 
   console.log(
     `\n  built ${outDir}\n` +
-      `  next: zhumoben serve   (http://localhost:${config.port ?? RELEASE_PORT})\n`,
+      `  next: zhumo serve   (http://localhost:${config.port ?? RELEASE_PORT})\n`,
   );
 }
 
@@ -176,7 +182,7 @@ async function serve(cwd: string, args: string[]): Promise<void> {
   const outDir = path.join(cwd, "dist");
 
   if (!fs.existsSync(path.join(outDir, "index.html"))) {
-    throw new Error("dist/index.html not found — run `zhumoben build` first");
+    throw new Error("dist/index.html not found — run `zhumo build` first");
   }
 
   await assertQuestions(cwd);
@@ -189,14 +195,14 @@ async function serve(cwd: string, args: string[]): Promise<void> {
     root: appRoot,
     configFile: false,
     envDir: false,
-    plugins: [react(), tailwindcss(), zhumoben({ cwd, config })],
+    plugins: [react(), tailwindcss(), zhumoReview({ cwd, config })],
     build: { outDir },
     preview: { port, open: config.open === true },
   });
 
   server.printUrls();
   console.log(
-    `\n  zhumoben serve · ${config.title ?? "Interview Kit"}\n` +
+    `\n  zhumo serve · ${config.title ?? "Interview Kit"}\n` +
       `  url     http://localhost:${port}\n` +
       `  data    ${cwd}\n`,
   );
@@ -234,11 +240,11 @@ async function init(cwd: string): Promise<void> {
 - \`scorecard.json\` — 评分维度、分值、档位，以及可选的现场记录（observations）和手动记录字段（recordFields）
 - \`testing/\` — 可选；放测试数据文件，题目页会出现「下载测试数据包」按钮
 
-新建：\`npx zhumoben new-question <id>\`
-校验：\`npx zhumoben check [id]\`
+新建：\`npx zhumo new-question <id>\`
+校验：\`npx zhumo check [id]\`
 
 新题目会自带中英文 \`<QuestionCard>\`（内部用 \`<Tabs>\` / \`<Tab>\` 切换）、可复制的环境准备 \`<CopyBlock>\`（同样用 \`<Tabs>\` 切换）和测试数据下载入口 \`<TestingDownload />\`。
-可用 agent skill：\`.agents/skills/zhumoben-question/SKILL.md\`。
+可用 agent skill：\`.agents/skills/zhumo-question/SKILL.md\`。
 `,
       "utf8",
     );
@@ -247,17 +253,22 @@ async function init(cwd: string): Promise<void> {
   const gitkeep = path.join(records, ".gitkeep");
   if (!fs.existsSync(gitkeep)) fs.writeFileSync(gitkeep, "", "utf8");
 
-  console.log(`\n  zhumoben initialised in ${cwd}\n` + `  next: npx zhumoben dev\n`);
+  console.log(`\n  zhumo initialised in ${cwd}\n` + `  next: npx zhumo dev\n`);
 }
 
 function renderQuestionTemplate(file: string, id: string): string {
-  const source = fs.readFileSync(path.join(templatesRoot, "question", file), "utf8");
+  const source = fs.readFileSync(
+    path.join(templatesRoot, "question", file),
+    "utf8",
+  );
   return Handlebars.compile(source, { noEscape: true })({ id });
 }
 
 async function newQuestion(cwd: string, id: string): Promise<void> {
   if (!/^[a-zA-Z0-9._-]+$/.test(id)) {
-    throw new Error("question id may only contain letters, digits, dot, dash and underscore");
+    throw new Error(
+      "question id may only contain letters, digits, dot, dash and underscore",
+    );
   }
   const dir = path.join(cwd, "questions", id);
   if (fs.existsSync(dir)) {
@@ -280,7 +291,7 @@ async function newQuestion(cwd: string, id: string): Promise<void> {
   console.log(
     `  created questions/${id}\n` +
       `  next: edit question.mdx and scorecard.json, add testing/ files if needed,\n` +
-      `        then run "zhumoben check ${id}"\n`,
+      `        then run "zhumo check ${id}"\n`,
   );
 }
 
@@ -310,7 +321,9 @@ async function check(cwd: string, onlyId?: string): Promise<void> {
       console.log(`  ok    questions/${id}${testing}`);
     } catch (error) {
       failed += 1;
-      console.error(`  fail  questions/${id}\n        ${(error as Error).message}`);
+      console.error(
+        `  fail  questions/${id}\n        ${(error as Error).message}`,
+      );
     }
   }
 
@@ -323,6 +336,6 @@ async function check(cwd: string, onlyId?: string): Promise<void> {
 }
 
 main().catch((error) => {
-  console.error(`\n[zhumoben] ${(error as Error).message}\n`);
+  console.error(`\n[zhumo] ${(error as Error).message}\n`);
   process.exit(1);
 });

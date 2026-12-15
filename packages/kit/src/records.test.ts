@@ -6,7 +6,7 @@ import { readRecord, writeRecord } from "./server/records.js";
 import type { ScoreRecord } from "../shared/types.js";
 
 function tempDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "zhumoben-records-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "zhumo-review-records-"));
 }
 
 const base: ScoreRecord = {
@@ -40,7 +40,10 @@ describe("record normalization", () => {
     const cwd = tempDir();
     const result = await writeRecord(cwd, null, base);
     const file = path.join(cwd, "records", `${result.id}.json`);
-    const raw = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+    const raw = JSON.parse(fs.readFileSync(file, "utf8")) as Record<
+      string,
+      unknown
+    >;
     delete raw.checks;
     delete raw.manual;
     fs.writeFileSync(file, JSON.stringify(raw), "utf8");

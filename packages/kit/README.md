@@ -1,10 +1,10 @@
-# zhumoben
+# Zhumo Review
 
 Local-first interview question bank and scorecard. Questions and score records
-are files in your own repository; `zhumoben` is the viewer and the scoring tool.
+are files in your own repository; Zhumo Review is the viewer and the scoring tool. The npm package is `zhumo-review`; the command is `zhumo`.
 
 ```bash
-npm create zhumoben@latest my-interviews
+npm create zhumo-review@latest my-interviews
 cd my-interviews
 pnpm install
 pnpm dev        # http://localhost:5901
@@ -13,21 +13,21 @@ pnpm dev        # http://localhost:5901
 Or add it to an existing data project:
 
 ```bash
-pnpm add -D zhumoben
-npx zhumoben init
-npx zhumoben dev
+pnpm add -D zhumo-review
+npx zhumo init
+npx zhumo dev
 ```
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `zhumoben dev` | Local server on 5901, reads `questions/` from the cwd |
-| `zhumoben build` | Static build into `dist/` |
-| `zhumoben serve` | Serve `dist/` with the records API on 5900 |
-| `zhumoben init` | Scaffold `questions/`, `records/`, `kit.config.ts` |
-| `zhumoben new-question <id>` | Create a question folder from the template |
-| `zhumoben check [id]` | Validate frontmatter, scorecard.json and MDX compilation |
+| `zhumo dev` | Local server on 5901, reads `questions/` from the cwd |
+| `zhumo build` | Static build into `dist/` |
+| `zhumo serve` | Serve `dist/` with the records API on 5900 |
+| `zhumo init` | Scaffold `questions/`, `records/`, `kit.config.ts` |
+| `zhumo new-question <id>` | Create a question folder from the template |
+| `zhumo check [id]` | Validate frontmatter, scorecard.json and MDX compilation |
 
 ## Data layout
 
@@ -41,7 +41,7 @@ records/<date>.<time>.<name>.json
 New questions come with a bilingual `<QuestionCard>` and a copyable `<CopyBlock>`
 for environment preparation, each switching Chinese and English with `<Tabs>`,
 plus a `<TestingDownload />` entry. The bundled
-`.agents/skills/zhumoben-question/SKILL.md` skill generates complete questions
+`.agents/skills/zhumo-question/SKILL.md` skill generates complete questions
 from a description or an existing HTML/Markdown report.
 
 ## Built-in MDX components
@@ -99,7 +99,7 @@ disable or `storageKey="…"` to customize the key. Single-language
 Multilingual question statements must also declare `titleI18n` and `subtitleI18n`
 in frontmatter, keyed by the `<Tab lang="…">` language codes, so the hero and the
 downloaded standalone HTML show the title and subtitle in the selected language.
-Missing `lang` attributes or translations fail `zhumoben check` and question
+Missing `lang` attributes or translations fail `zhumo check` and question
 loading. The HTML download
 contains only the localized title, subtitle and active-language statement, with
 the page's CSS embedded and the same font links.
@@ -107,4 +107,4 @@ the page's CSS embedded and the same font links.
 The record id is the file name without `.json`. Changing the date, the time or
 the candidate renames the file. Deleting moves it to `records/_trash/`.
 
-Full documentation: https://github.com/zhumoben/zhumoben
+Full documentation: https://github.com/wizcas/zhumo-review

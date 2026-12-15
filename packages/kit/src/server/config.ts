@@ -16,7 +16,12 @@ export async function loadConfig(cwd: string): Promise<KitConfig> {
     try {
       return JSON.parse(fs.readFileSync(jsonFile, "utf8")) as KitConfig;
     } catch (error) {
-      throw new Error(`kit.config.json is not valid JSON: ${(error as Error).message}`);
+      throw new Error(
+        `kit.config.json is not valid JSON: ${(error as Error).message}`,
+        {
+          cause: error,
+        },
+      );
     }
   }
 
@@ -25,11 +30,15 @@ export async function loadConfig(cwd: string): Promise<KitConfig> {
     if (!fs.existsSync(file)) continue;
     try {
       const jiti = createJiti(import.meta.url, { interopDefault: true });
-      const mod = (await jiti.import(file)) as { default?: KitConfig } | KitConfig;
-      const config = (mod as { default?: KitConfig }).default ?? (mod as KitConfig);
+      const mod = (await jiti.import(file)) as
+        { default?: KitConfig } | KitConfig;
+      const config =
+        (mod as { default?: KitConfig }).default ?? (mod as KitConfig);
       return config ?? {};
     } catch (error) {
-      throw new Error(`${name} failed to load: ${(error as Error).message}`);
+      throw new Error(`${name} failed to load: ${(error as Error).message}`, {
+        cause: error,
+      });
     }
   }
 

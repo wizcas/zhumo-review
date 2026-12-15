@@ -37,17 +37,15 @@ jobs:
         run: npm install -g npm@latest
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
+      - run: pnpm verify
 
       - name: Verify tag matches package versions
         run: node scripts/verify-release.mjs "${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}"
 
-      - name: Publish zhumoben
+      - name: Publish zhumo-review
         working-directory: packages/kit
-        run: node ../../scripts/publish-if-needed.mjs zhumoben
+        run: node ../../scripts/publish-if-needed.mjs zhumo-review
 
-      - name: Publish create-zhumoben
+      - name: Publish create-zhumo-review
         working-directory: packages/create
-        run: node ../../scripts/publish-if-needed.mjs create-zhumoben
+        run: node ../../scripts/publish-if-needed.mjs create-zhumo-review

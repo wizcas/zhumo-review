@@ -1,24 +1,25 @@
 {
-  "name": "create-zhumoben",
+
+  "name": "create-zhumo-review",
   "version": "0.2.0",
-  "description": "Scaffold a zhumoben interview data project.",
+  "description": "Scaffold a Zhumo Review interview data project.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://github.com/zhumoben/zhumoben",
+  "homepage": "https://github.com/wizcas/zhumo-review",
   "repository": {
     "type": "git",
-    "url": "https://github.com/zhumoben/zhumoben.git",
+    "url": "https://github.com/wizcas/zhumo-review.git",
     "directory": "packages/create"
   },
   "bugs": {
-    "url": "https://github.com/zhumoben/zhumoben/issues"
+    "url": "https://github.com/wizcas/zhumo-review/issues"
   },
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "bin": {
-    "create-zhumoben": "./dist/cli.js"
+    "create-zhumo-review": "./dist/cli.js"
   },
   "files": [
     "dist",
@@ -29,11 +30,13 @@
   },
   "scripts": {
     "build": "tsup",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "tsup": "^9.0.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.0"
   }
 }

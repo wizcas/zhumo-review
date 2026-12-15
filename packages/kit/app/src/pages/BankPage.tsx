@@ -40,7 +40,13 @@ export function BankPage({
     return questions.filter((question) => {
       if (tag && !question.tags.includes(tag)) return false;
       if (!needle) return true;
-      return [question.title, question.subtitle, question.summary, question.stack, ...question.tags]
+      return [
+        question.title,
+        question.subtitle,
+        question.summary,
+        question.stack,
+        ...question.tags,
+      ]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(needle));
     });
@@ -55,18 +61,29 @@ export function BankPage({
             {questions.length} 道题 · {tagCounts.length} 个标签
           </p>
         </div>
-        <button type="button" className="btn btn--primary" onClick={() => setHint((value) => !value)}>
+        <button
+          type="button"
+          className="btn btn--primary"
+          onClick={() => setHint((value) => !value)}
+        >
           <Plus size={13} strokeWidth={1.8} />
           新建题目
         </button>
       </div>
 
       {hint && (
-        <div className="notice" style={{ background: "var(--accent-soft)", borderColor: "var(--accent-line)", color: "var(--accent-ink)" }}>
+        <div
+          className="notice"
+          style={{
+            background: "var(--accent-soft)",
+            borderColor: "var(--accent-line)",
+            color: "var(--accent-ink)",
+          }}
+        >
           <Info size={14} strokeWidth={1.8} aria-hidden="true" />
           <span>
-            在项目根目录运行 <code>npx zhumoben new-question &lt;id&gt;</code>，然后刷新页面。
-            题目会出现在 <code>questions/&lt;id&gt;/</code>。
+            在项目根目录运行 <code>npx zhumo new-question &lt;id&gt;</code>
+            ，然后刷新页面。 题目会出现在 <code>questions/&lt;id&gt;/</code>。
           </span>
         </div>
       )}
@@ -117,8 +134,12 @@ export function BankPage({
               >
                 <div>
                   <div className="qrow__title">{question.title}</div>
-                  {question.subtitle && <div className="qrow__sub">{question.subtitle}</div>}
-                  {question.summary && <div className="qrow__desc">{question.summary}</div>}
+                  {question.subtitle && (
+                    <div className="qrow__sub">{question.subtitle}</div>
+                  )}
+                  {question.summary && (
+                    <div className="qrow__desc">{question.summary}</div>
+                  )}
                   <div className="qrow__tags">
                     {question.tags.map((item) => (
                       <Tag key={item} name={item} />
@@ -130,14 +151,23 @@ export function BankPage({
                     <b>{question.level ?? "—"}</b> · {question.levelLabel ?? ""}
                   </div>
                   <div className="qrow__line">
-                    {question.duration ?? "—"} · {question.scorecard.max} 分 · {question.chapters.length} 章
+                    {question.duration ?? "—"} · {question.scorecard.max} 分 ·{" "}
+                    {question.chapters.length} 章
                   </div>
                 </div>
                 <div className="qrow__act">
-                  <span className="badge" data-tone={count > 0 ? "accent" : "gray"}>
+                  <span
+                    className="badge"
+                    data-tone={count > 0 ? "accent" : "gray"}
+                  >
                     {count > 0 ? `${count} 条评分` : "未评分"}
                   </span>
-                  <ArrowRight size={14} strokeWidth={1.8} className="qrow__arrow" aria-hidden="true" />
+                  <ArrowRight
+                    size={14}
+                    strokeWidth={1.8}
+                    className="qrow__arrow"
+                    aria-hidden="true"
+                  />
                 </div>
               </button>
             );

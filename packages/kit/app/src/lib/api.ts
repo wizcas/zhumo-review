@@ -47,7 +47,11 @@ export const api = {
     }),
 };
 
-export function download(filename: string, content: string, mime: string): void {
+export function download(
+  filename: string,
+  content: string,
+  mime: string,
+): void {
   const blob = new Blob([content], { type: `${mime};charset=utf-8` });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");

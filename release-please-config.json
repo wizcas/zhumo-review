@@ -6,7 +6,7 @@
   "bump-minor-pre-major": true,
   "packages": {
     ".": {
-      "component": "zhumoben",
+      "component": "zhumo-review",
       "extra-files": [
         {
           "type": "json",

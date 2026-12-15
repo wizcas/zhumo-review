@@ -1,4 +1,4 @@
-# Contributing to zhumoben
+# Contributing to Zhumo Review
 
 Thanks for taking the time to contribute.
 
@@ -6,15 +6,15 @@ Thanks for taking the time to contribute.
 
 - For a bug, open an issue with a minimal reproduction (a `question.mdx` or a
   `scorecard.json` that triggers it is ideal).
-- For a feature, open an issue first. zhumoben is deliberately small; a feature
+- For a feature, open an issue first. Zhumo Review is deliberately small; a feature
   that turns it into an ATS will be declined.
 - For a typo or a broken link, just send the PR.
 
 ## Development setup
 
 ```bash
-git clone git@github.com:zhumoben/zhumoben.git
-cd zhumoben
+git clone git@github.com:wizcas/zhumo-review.git
+cd zhumo-review
 pnpm install
 pnpm dev          # examples/demo, talking to the workspace package
 ```
@@ -23,15 +23,18 @@ Useful commands:
 
 ```bash
 pnpm typecheck    # tsc --noEmit across the workspace
-pnpm test         # vitest
-pnpm build        # bundles packages/kit into dist/
+pnpm lint         # ESLint across the workspace
+pnpm format:check # Prettier check
+pnpm test         # vitest in packages/kit and packages/create
+pnpm build        # bundles both packages into dist/
+pnpm verify       # everything CI runs: typecheck, lint, format, tests, build, pack and CLI e2e
 ```
 
 ## Project layout
 
 ```
 packages/kit/
-├─ app/       React app served by `zhumoben dev` (Vite root)
+├─ app/       React app served by `zhumo dev` (Vite root)
 ├─ shared/    types and pure helpers used by both app and node
 ├─ src/       CLI, Vite plugin, records store, export renderer
 └─ templates/ Handlebars templates for the Markdown / HTML export
@@ -93,10 +96,10 @@ and a human-reviewed release PR.
    the `vX.Y.Z` tag and GitHub Release.
 4. Publishing the GitHub Release triggers `.github/workflows/publish.yml`, which
    verifies the tag matches all package versions, runs typecheck/test/build and
-   publishes `zhumoben` and `create-zhumoben` to npm via OIDC trusted publishing.
+   publishes `zhumo-review` and `create-zhumo-review` to npm via OIDC trusted publishing.
 
-Both npm packages always share the same version. `create-zhumoben` reads its own
-`package.json` version to scaffold the matching `zhumoben` dependency range.
+Both npm packages always share the same version. `create-zhumo-review` reads its own
+`package.json` version to scaffold the matching `zhumo-review` dependency range.
 
 Repository setup required once:
 
@@ -106,7 +109,7 @@ Repository setup required once:
   `RELEASE_APP_PRIVATE_KEY`. The workflow mints a short-lived installation
   token so the release PR triggers CI and the GitHub Release triggers the
   publish workflow.
-- In npm package settings for `zhumoben` and `create-zhumoben`, configure a
+- In npm package settings for `zhumo-review` and `create-zhumo-review`, configure a
   Trusted Publisher pointing at this repository and workflow filename
   `publish.yml` (GitHub-hosted runners only; npm CLI >= 11.5.1, Node >= 22.14).
 - Bootstrap: npm trusted publishing requires the package to exist first. Publish

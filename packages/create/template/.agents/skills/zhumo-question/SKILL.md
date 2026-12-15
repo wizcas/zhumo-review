@@ -1,17 +1,17 @@
 ---
-name: zhumoben-question
-description: "为 zhumoben 题库新增、重写或导入题目。用户给出题目要求或 HTML/Markdown 报告时，一步生成基本可用的 questions/<id>/question.mdx 和 scorecard.json，包含中英文题面、可复制的环境准备、打分卡、现场记录、手动记录字段和测试数据下载入口。"
+name: zhumo-question
+description: "为朱墨本（Zhumo Review）题库新增、重写或导入题目。用户给出题目要求或 HTML/Markdown 报告时，一步生成基本可用的 questions/<id>/question.mdx 和 scorecard.json，包含中英文题面、可复制的环境准备、打分卡、现场记录、手动记录字段和测试数据下载入口。"
 ---
 
-# zhumoben 题目生成
+# 朱墨本（Zhumo Review）题目生成
 
-目标：把用户的题目要求（或已有 HTML / Markdown / 文档）转成 zhumoben 数据项目里的题目，并保证 `npx zhumoben check <id>` 通过。
+目标：把用户的题目要求（或已有 HTML / Markdown / 文档）转成 Zhumo Review 数据项目里的题目，并保证 `npx zhumo check <id>` 通过。
 
 ## 工作目录与边界
 
-- 在 zhumoben 数据项目根目录操作：应能看到 `questions/`、`records/`、`kit.config.ts`（或 `package.json` 里依赖 `zhumoben`）。
+- 在 Zhumo Review 数据项目根目录操作：应能看到 `questions/`、`records/`、`kit.config.ts`（或 `package.json` 里依赖 `zhumo-review`）。
 - 只改 `questions/<id>/` 下与该题目相关的文件，不要改其他题目、`records/` 或 demo 示例，除非用户明确要求。
-- 仓库本身是 zhumoben 开发仓库时，除非用户指定，否则不要在 `examples/demo/questions/` 里新增题目。
+- 仓库本身是 Zhumo Review 开发仓库时，除非用户指定，否则不要在 `examples/demo/questions/` 里新增题目。
 
 ## 流程
 
@@ -27,7 +27,7 @@ description: "为 zhumoben 题库新增、重写或导入题目。用户给出�
    - 是否有测试数据文件；如果有，放进 `questions/<id>/testing/`
 3. **创建脚手架**（推荐）：
    ```bash
-   npx zhumoben new-question <id>
+   npx zhumo new-question <id>
    ```
    然后编辑 `questions/<id>/question.mdx` 和 `scorecard.json`。也可以直接写文件，但格式必须与模板一致。
 4. **写 `question.mdx`**，至少包含：
@@ -41,9 +41,9 @@ description: "为 zhumoben 题库新增、重写或导入题目。用户给出�
 6. **可选测试数据**：把要给候选人的文件放到 `questions/<id>/testing/`（保留子目录结构）。不要放参考答案、隐藏 probe 期望输出等泄露内容。
 7. **校验**：
    ```bash
-   npx zhumoben check <id>
+   npx zhumo check <id>
    ```
-   有错必须修到通过。也可以 `npx zhumoben dev` 打开页面和评分表检查。
+   有错必须修到通过。也可以 `npx zhumo dev` 打开页面和评分表检查。
 
 ## `question.mdx` 可用组件
 
@@ -122,4 +122,4 @@ Markdown 支持 GFM 表格、列表、代码块、链接等。注意中文强调
 - 原页面的现场记录勾选表 → `observations`（按原维度分组，负向项加 `negative: true`）。
 - 需要手写的备注区 → `recordFields`。
 - 原页面的隐藏要点、探针、参考答案、追问、附录 → 面试官可见的正文区块（可用 `<Q>` 折叠）。
-- 去掉单页 HTML 里的脚本、语言切换按钮、localStorage 逻辑；页面交互由 zhumoben 自带组件和评分表提供。
+- 去掉单页 HTML 里的脚本、语言切换按钮、localStorage 逻辑；页面交互由 Zhumo Review 自带组件和评分表提供。

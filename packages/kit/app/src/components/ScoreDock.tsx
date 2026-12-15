@@ -3,7 +3,11 @@ import DatePicker, { registerLocale } from "react-datepicker";
 import { format, isValid, parse } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { ChevronDown, Copy, Download, Plus, Save, X } from "react-feather";
-import type { ExportFormat, QuestionMeta, ScoreRecord } from "../../../shared/types";
+import type {
+  ExportFormat,
+  QuestionMeta,
+  ScoreRecord,
+} from "../../../shared/types";
 import {
   bandOf,
   clamp,
@@ -60,9 +64,11 @@ function draft(question: QuestionMeta): ScoreRecord {
 function hasContent(record: ScoreRecord): boolean {
   if (record.candidate.trim() || record.interviewer.trim()) return true;
   const notes = record.notes;
-  if (notes.pros.trim() || notes.cons.trim() || notes.questions.trim()) return true;
+  if (notes.pros.trim() || notes.cons.trim() || notes.questions.trim())
+    return true;
   if (Object.values(record.checks ?? {}).some(Boolean)) return true;
-  if (Object.values(record.manual ?? {}).some((value) => value.trim())) return true;
+  if (Object.values(record.manual ?? {}).some((value) => value.trim()))
+    return true;
   return Object.values(record.scores).some(
     (entry) => typeof entry?.score === "number" || Boolean(entry?.note?.trim()),
   );
@@ -135,7 +141,7 @@ export function ScoreDock({
     return () => {
       alive = false;
     };
-  }, [question.id, recordId]);
+  }, [question, recordId]);
 
   async function save(next: ScoreRecord): Promise<void> {
     if (!hasContent(next)) {
@@ -186,12 +192,13 @@ export function ScoreDock({
   }, [menuOpen]);
 
   const live = record ? totalOf(question.scorecard, record.scores) : null;
+  const liveFilled = live?.filled ?? 0;
+  const liveTotal = live?.total ?? 0;
+  const liveMax = live?.max ?? 0;
 
   useEffect(() => {
-    setScoreMark(
-      live && live.filled > 0 ? { total: live.total, max: live.max } : null,
-    );
-  }, [live?.total, live?.max, live?.filled]);
+    setScoreMark(liveFilled > 0 ? { total: liveTotal, max: liveMax } : null);
+  }, [liveFilled, liveTotal, liveMax]);
 
   useEffect(() => () => setScoreMark(null), []);
 
@@ -203,7 +210,12 @@ export function ScoreDock({
             <p className="dock__eyebrow">Scorecard</p>
             <h2 className="dock__title">评分表</h2>
           </div>
-          <button type="button" className="dock__close" aria-label="收起" onClick={onClose}>
+          <button
+            type="button"
+            className="dock__close"
+            aria-label="收起"
+            onClick={onClose}
+          >
             <X size={14} strokeWidth={1.8} />
           </button>
         </div>
@@ -250,7 +262,10 @@ export function ScoreDock({
     patch({ manual: { ...(record.manual ?? {}), [fieldId]: value } });
   };
 
-  const { total, filled, count, max } = totalOf(question.scorecard, record.scores);
+  const { total, filled, count, max } = totalOf(
+    question.scorecard,
+    record.scores,
+  );
   const band = filled === count ? bandOf(question.scorecard, total) : undefined;
   const liveBand = filled > 0 ? bandOf(question.scorecard, total) : undefined;
   const provisional = filled > 0 && filled < count;
@@ -285,7 +300,12 @@ export function ScoreDock({
           <h2 className="dock__title">评分表</h2>
           <div className="dock__id">{id}</div>
         </div>
-        <button type="button" className="dock__close" aria-label="收起" onClick={onClose}>
+        <button
+          type="button"
+          className="dock__close"
+          aria-label="收起"
+          onClick={onClose}
+        >
           ✕
         </button>
       </div>
@@ -362,7 +382,10 @@ export function ScoreDock({
                 const entry = record.scores[item.id];
                 const filledItem = typeof entry?.score === "number";
                 return (
-                  <div className={`item${filledItem ? " is-filled" : ""}`} key={item.id}>
+                  <div
+                    className={`item${filledItem ? " is-filled" : ""}`}
+                    key={item.id}
+                  >
                     <div className="item__row">
                       <span className="item__label">{item.label}</span>
                       <input
@@ -371,8 +394,14 @@ export function ScoreDock({
                         min={0}
                         max={item.max}
                         placeholder="—"
-                        value={typeof entry?.score === "number" ? String(entry.score) : ""}
-                        onChange={(event) => setScore(item.id, event.target.value, item.max)}
+                        value={
+                          typeof entry?.score === "number"
+                            ? String(entry.score)
+                            : ""
+                        }
+                        onChange={(event) =>
+                          setScore(item.id, event.target.value, item.max)
+                        }
                       />
                       <span className="item__max">/ {item.max}</span>
                     </div>
@@ -390,61 +419,69 @@ export function ScoreDock({
           );
         })}
 
-        {question.scorecard.observations && question.scorecard.observations.length > 0 && (
-          <div className="record-section">
-            <div className="record-section__head">
-              现场记录 <span>只记事实 · 不计分</span>
-            </div>
-            {question.scorecard.observations.map((group) => (
-              <div className="check-group" key={group.id}>
-                <div className="check-group__title">{group.title}</div>
-                {group.items.map((item) => {
-                  const checked = record.checks?.[item.id] === true;
-                  return (
-                    <label
-                      className={`check-item${checked ? " is-checked" : ""}${item.negative ? " is-negative" : ""}`}
-                      key={item.id}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={(event) => setCheck(item.id, event.target.checked)}
-                      />
-                      <span>{item.label}</span>
-                    </label>
-                  );
-                })}
+        {question.scorecard.observations &&
+          question.scorecard.observations.length > 0 && (
+            <div className="record-section">
+              <div className="record-section__head">
+                现场记录 <span>只记事实 · 不计分</span>
               </div>
-            ))}
-          </div>
-        )}
-
-        {question.scorecard.recordFields && question.scorecard.recordFields.length > 0 && (
-          <div className="record-section">
-            <div className="record-section__head">
-              手动记录 <span>不计分 · 随导出</span>
+              {question.scorecard.observations.map((group) => (
+                <div className="check-group" key={group.id}>
+                  <div className="check-group__title">{group.title}</div>
+                  {group.items.map((item) => {
+                    const checked = record.checks?.[item.id] === true;
+                    return (
+                      <label
+                        className={`check-item${checked ? " is-checked" : ""}${item.negative ? " is-negative" : ""}`}
+                        key={item.id}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(event) =>
+                            setCheck(item.id, event.target.checked)
+                          }
+                        />
+                        <span>{item.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
-            {question.scorecard.recordFields.map((field) => (
-              <label className="field record-field" key={field.id}>
-                <span className="field__label">{field.label}</span>
-                {field.type === "text" ? (
-                  <input
-                    value={record.manual?.[field.id] ?? ""}
-                    placeholder={field.placeholder}
-                    onChange={(event) => setManual(field.id, event.target.value)}
-                  />
-                ) : (
-                  <textarea
-                    rows={3}
-                    value={record.manual?.[field.id] ?? ""}
-                    placeholder={field.placeholder}
-                    onChange={(event) => setManual(field.id, event.target.value)}
-                  />
-                )}
-              </label>
-            ))}
-          </div>
-        )}
+          )}
+
+        {question.scorecard.recordFields &&
+          question.scorecard.recordFields.length > 0 && (
+            <div className="record-section">
+              <div className="record-section__head">
+                手动记录 <span>不计分 · 随导出</span>
+              </div>
+              {question.scorecard.recordFields.map((field) => (
+                <label className="field record-field" key={field.id}>
+                  <span className="field__label">{field.label}</span>
+                  {field.type === "text" ? (
+                    <input
+                      value={record.manual?.[field.id] ?? ""}
+                      placeholder={field.placeholder}
+                      onChange={(event) =>
+                        setManual(field.id, event.target.value)
+                      }
+                    />
+                  ) : (
+                    <textarea
+                      rows={3}
+                      value={record.manual?.[field.id] ?? ""}
+                      placeholder={field.placeholder}
+                      onChange={(event) =>
+                        setManual(field.id, event.target.value)
+                      }
+                    />
+                  )}
+                </label>
+              ))}
+            </div>
+          )}
 
         <div className="notes">
           <div className="notes__head">
@@ -514,7 +551,11 @@ export function ScoreDock({
         </div>
 
         <div className="dock__actions">
-          <button type="button" className="btn btn--primary" onClick={() => void save(record)}>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => void save(record)}
+          >
             <Save size={13} strokeWidth={1.8} />
             保存
           </button>
@@ -548,23 +589,43 @@ export function ScoreDock({
             </button>
             {menuOpen && (
               <div className="menu__list">
-                <button type="button" className="menu__item" onClick={() => void doExport("json")}>
+                <button
+                  type="button"
+                  className="menu__item"
+                  onClick={() => void doExport("json")}
+                >
                   JSON
                 </button>
-                <button type="button" className="menu__item" onClick={() => void doExport("md")}>
+                <button
+                  type="button"
+                  className="menu__item"
+                  onClick={() => void doExport("md")}
+                >
                   Markdown
                 </button>
-                <button type="button" className="menu__item" onClick={() => void doExport("html")}>
+                <button
+                  type="button"
+                  className="menu__item"
+                  onClick={() => void doExport("html")}
+                >
                   HTML
                 </button>
               </div>
             )}
           </div>
-          <button type="button" className="btn" onClick={() => void copyAs("md")}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void copyAs("md")}
+          >
             <Copy size={12} strokeWidth={1.8} />
             复制 MD
           </button>
-          <button type="button" className="btn" onClick={() => void copyAs("json")}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void copyAs("json")}
+          >
             <Copy size={12} strokeWidth={1.8} />
             复制 JSON
           </button>

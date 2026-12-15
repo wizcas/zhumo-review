@@ -2,4 +2,4 @@
 export const PRODUCT_NAME = "朱墨本";
 
 /** Public repository, linked from exported scorecards. */
-export const PRODUCT_HOMEPAGE = "https://github.com/zhumoben/zhumoben";
+export const PRODUCT_HOMEPAGE = "https://github.com/wizcas/zhumo-review";

@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Download, ExternalLink, Plus, Search, Trash2 } from "react-feather";
+import {
+  ArrowDown,
+  ArrowUp,
+  Download,
+  ExternalLink,
+  Plus,
+  Search,
+  Trash2,
+} from "react-feather";
 import type { QuestionMeta, RecordSummary } from "../../../shared/types";
 import { api, download } from "../lib/api";
 import { questionHref } from "../lib/router";
@@ -45,12 +53,16 @@ export function RecordsPage({
       .filter((record) => {
         if (questionId && record.questionId !== questionId) return false;
         if (needle) {
-          const haystack = `${record.candidate} ${record.interviewer} ${record.questionTitle} ${record.id}`.toLowerCase();
+          const haystack =
+            `${record.candidate} ${record.interviewer} ${record.questionTitle} ${record.id}`.toLowerCase();
           if (!haystack.includes(needle)) return false;
         }
         if (range === "month") {
           const when = new Date(`${record.date}T${record.time || "00:00"}`);
-          if (when.getFullYear() !== now.getFullYear() || when.getMonth() !== now.getMonth()) {
+          if (
+            when.getFullYear() !== now.getFullYear() ||
+            when.getMonth() !== now.getMonth()
+          ) {
             return false;
           }
         } else if (range === "30" || range === "90") {
@@ -69,10 +81,16 @@ export function RecordsPage({
   const seniorPlus = records.filter(
     (record) => record.tone === "green" || record.tone === "gold",
   ).length;
-  const pending = records.filter((record) => record.band === "未完成" || record.band === "—").length;
+  const pending = records.filter(
+    (record) => record.band === "未完成" || record.band === "—",
+  ).length;
 
   const remove = async (record: RecordSummary) => {
-    if (!window.confirm(`删除 ${record.candidate || "未命名"} 的评分记录？\n会移动到 records/_trash/`)) {
+    if (
+      !window.confirm(
+        `删除 ${record.candidate || "未命名"} 的评分记录？\n会移动到 records/_trash/`,
+      )
+    ) {
       return;
     }
     try {
@@ -101,7 +119,11 @@ export function RecordsPage({
             {records.length} 条记录 · 文件位于 records/*.json
           </p>
         </div>
-        <button type="button" className="btn btn--primary" onClick={() => onNavigate("#/bank")}>
+        <button
+          type="button"
+          className="btn btn--primary"
+          onClick={() => onNavigate("#/bank")}
+        >
           <Plus size={13} strokeWidth={1.8} />
           新建评分
         </button>
@@ -216,17 +238,39 @@ export function RecordsPage({
                       <button
                         type="button"
                         className="btn btn--sm"
-                        onClick={() => onNavigate(questionHref(record.questionId, record.id))}
+                        onClick={() =>
+                          onNavigate(questionHref(record.questionId, record.id))
+                        }
                       >
-                        <ExternalLink size={11} strokeWidth={1.8} aria-hidden="true" />
+                        <ExternalLink
+                          size={11}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        />
                         打开
                       </button>
-                      <button type="button" className="btn btn--sm" onClick={() => void exportMd(record)}>
-                        <Download size={11} strokeWidth={1.8} aria-hidden="true" />
+                      <button
+                        type="button"
+                        className="btn btn--sm"
+                        onClick={() => void exportMd(record)}
+                      >
+                        <Download
+                          size={11}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        />
                         导出
                       </button>
-                      <button type="button" className="btn btn--sm" onClick={() => void remove(record)}>
-                        <Trash2 size={11} strokeWidth={1.8} aria-hidden="true" />
+                      <button
+                        type="button"
+                        className="btn btn--sm"
+                        onClick={() => void remove(record)}
+                      >
+                        <Trash2
+                          size={11}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        />
                         删除
                       </button>
                     </div>
@@ -238,7 +282,13 @@ export function RecordsPage({
         </div>
       )}
 
-      <p style={{ marginTop: 12, font: "400 10.5px/1.6 var(--font-mono)", color: "var(--ink-3)" }}>
+      <p
+        style={{
+          marginTop: 12,
+          font: "400 10.5px/1.6 var(--font-mono)",
+          color: "var(--ink-3)",
+        }}
+      >
         records/*.json · 删除时移入 records/_trash/
       </p>
     </div>
