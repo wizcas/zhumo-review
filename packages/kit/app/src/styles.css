@@ -330,7 +330,13 @@ button { font: inherit; color: inherit; }
 /* ============================== article ============================== */
 .layout { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 56px; padding: 44px 0 96px; }
 
-.toc { position: sticky; top: calc(var(--nav-h) + 32px); align-self: start; }
+.toc {
+  position: sticky; top: calc(var(--nav-h) + 32px); align-self: start;
+  max-height: calc(100vh - var(--nav-h) - 64px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 4px;
+}
 .toc__label { font: 500 9.5px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 14px; }
 .toc ol { list-style: none; margin: 0; padding: 0; }
 .toc a, .toc button {
@@ -347,6 +353,7 @@ button { font: inherit; color: inherit; }
 .toc a.is-active, .toc button.is-active { color: var(--zhu-deep); border-left-color: var(--zhu); }
 .toc a.is-active .n, .toc button.is-active .n { color: var(--zhu); }
 .toc .n { font: 400 9.5px/1.6 var(--font-mono); color: var(--ink-3); width: 14px; flex: none; }
+.toc__sub button { padding: 5px 0 5px 38px; font-size: 11.5px; line-height: 1.45; }
 
 .article { min-width: 0; }
 .article h2 {

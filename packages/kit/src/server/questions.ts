@@ -216,11 +216,16 @@ export function validateQuestionLanguages(
   );
 }
 
-/** `## 评定框架` -> { id: "评定框架", title: "评定框架" } — matches rehype-slug. */
+/**
+ * `## 评定框架` -> { id: "评定框架", title: "评定框架", children: [...] } — matches rehype-slug.
+ * H3 headings become children of the preceding H2; headings inside <Tabs> are skipped
+ * (the same statement is rendered in every language tab) but still consume slugs.
+ */
 export function extractChapters(body: string): Chapter[] {
   const slugger = new GithubSlugger();
   const chapters: Chapter[] = [];
   let inFence = false;
+  let tabsDepth = 0;
 
   for (const line of body.split(/\r?\n/)) {
     if (/^\s*```/.test(line)) {
@@ -229,14 +234,27 @@ export function extractChapters(body: string): Chapter[] {
     }
     if (inFence) continue;
 
-    const match = /^##\s+(.+?)\s*$/.exec(line);
+    if (/<Tabs\b/.test(line)) tabsDepth += 1;
+    if (/<\/Tabs>/.test(line)) tabsDepth = Math.max(0, tabsDepth - 1);
+
+    const match = /^(#{1,6})\s+(.+?)\s*$/.exec(line);
     if (!match) continue;
 
-    const title = stripMarkdown(match[1])
+    const title = stripMarkdown(match[2])
       .replace(/\{#[^}]*\}\s*$/, "")
       .trim();
     if (!title) continue;
-    chapters.push({ id: slugger.slug(title), title });
+    const id = slugger.slug(title);
+    if (tabsDepth > 0) continue;
+
+    const level = match[1].length;
+    if (level === 2) {
+      chapters.push({ id, title });
+    } else if (level === 3) {
+      const parent = chapters[chapters.length - 1];
+      if (!parent) continue;
+      (parent.children ??= []).push({ id, title });
+    }
   }
 
   return chapters;

@@ -1,19 +1,46 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Chapter } from "../../../shared/types";
 
-export function Toc({ chapters }: { chapters: Chapter[] }) {
+function scrollToChapter(id: string) {
+  document.getElementById(id)?.scrollIntoView({ block: "start" });
+}
+
+export function Toc({
+  chapters,
+  ready = true,
+}: {
+  chapters: Chapter[];
+  ready?: boolean;
+}) {
   const [active, setActive] = useState(chapters[0]?.id ?? "");
+  const entries = useMemo(
+    () =>
+      chapters.flatMap((chapter) => [
+        { id: chapter.id, title: chapter.title },
+        ...(chapter.children ?? []).map((child) => ({
+          id: child.id,
+          title: child.title,
+        })),
+      ]),
+    [chapters],
+  );
 
   useEffect(() => {
-    const nodes = chapters
-      .map((chapter) => document.getElementById(chapter.id))
+    setActive(chapters[0]?.id ?? "");
+  }, [chapters]);
+
+  useEffect(() => {
+    if (!ready) return;
+
+    const nodes = entries
+      .map((entry) => document.getElementById(entry.id))
       .filter((node): node is HTMLElement => Boolean(node));
 
     if (!nodes.length || !("IntersectionObserver" in window)) return;
 
     const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
+      (observed) => {
+        for (const entry of observed) {
           if (entry.isIntersecting) {
             setActive(entry.target.id);
             break;
@@ -25,7 +52,7 @@ export function Toc({ chapters }: { chapters: Chapter[] }) {
 
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
-  }, [chapters]);
+  }, [entries, ready]);
 
   return (
     <nav className="toc" aria-label="目录">
@@ -36,15 +63,26 @@ export function Toc({ chapters }: { chapters: Chapter[] }) {
             <button
               type="button"
               className={active === chapter.id ? "is-active" : undefined}
-              onClick={() => {
-                document
-                  .getElementById(chapter.id)
-                  ?.scrollIntoView({ block: "start" });
-              }}
+              onClick={() => scrollToChapter(chapter.id)}
             >
               <span className="n">{String(index + 1).padStart(2, "0")}</span>
               {chapter.title}
             </button>
+            {chapter.children?.length ? (
+              <ol className="toc__sub">
+                {chapter.children.map((child) => (
+                  <li key={child.id}>
+                    <button
+                      type="button"
+                      className={active === child.id ? "is-active" : undefined}
+                      onClick={() => scrollToChapter(child.id)}
+                    >
+                      {child.title}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
           </li>
         ))}
       </ol>

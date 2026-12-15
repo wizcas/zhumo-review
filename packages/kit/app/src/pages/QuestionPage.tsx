@@ -109,7 +109,7 @@ export function QuestionPage({
 
       <div className="wrap">
         <div className="layout">
-          <Toc chapters={entry.meta.chapters} />
+          <Toc chapters={entry.meta.chapters} ready={Boolean(Content)} />
 
           <article className="article">
             {error && <div className="notice">题目加载失败：{error}</div>}
