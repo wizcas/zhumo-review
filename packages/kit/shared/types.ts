@@ -161,6 +161,11 @@ export interface KitConfig {
   description?: string;
   /** Project repository URL, linked from the header when set. */
   repoUrl?: string;
+  /**
+   * Version shown next to the brand in the header. Defaults to the `version`
+   * field of the project's package.json; hidden when neither is set.
+   */
+  version?: string;
   /** Port of the packaged/release build. */
   port?: number;
   /** Port used by `zhumo dev`. Defaults to 5901. */

@@ -168,15 +168,16 @@ button { font: inherit; color: inherit; }
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 10px; margin-right: 26px; flex: none; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: 26px; flex: 0 1 auto; min-width: 0; }
 .brand__mark {
   width: 26px; height: 26px; flex: none;
   color: var(--ink); /* 标识只用墨：朱留给评分 */
   transition: color .15s;
 }
 .brand:hover .brand__mark { color: var(--accent-deep); }
-.brand__name { font-family: var(--font-serif); font-size: 17px; letter-spacing: .01em; white-space: nowrap; }
+.brand__name { font-family: var(--font-serif); font-size: 17px; letter-spacing: .01em; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .brand__tag {
+  flex: none; white-space: nowrap;
   font: 500 9.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
   color: var(--ink-3); border: 1px solid var(--line-2); border-radius: var(--r-sm);
   padding: 3px 5px;
@@ -1421,7 +1422,6 @@ body.dock-closed .dock-fab { display: inline-flex; }
   .filter-label { width: 24px; }
   .hero__inner { padding-left: 20px; padding-right: 20px; }
   .topbar { padding: 0 14px; }
-  .brand__tag { display: none; }
   .nav__item { padding: 0 9px; font-size: 12.5px; }
   .duo { grid-template-columns: 1fr; }
   .hero__head { flex-direction: column; gap: 16px; }

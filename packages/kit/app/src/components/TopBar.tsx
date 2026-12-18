@@ -79,7 +79,11 @@ export function TopBar({
           />
         </svg>
         <span className="brand__name">{title}</span>
-        <span className="brand__tag">v0.1</span>
+        {kitConfig.version && (
+          <span className="brand__tag" title={`项目版本 v${kitConfig.version}`}>
+            v{kitConfig.version}
+          </span>
+        )}
       </a>
 
       <nav className="nav">

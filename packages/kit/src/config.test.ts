@@ -72,3 +72,57 @@ describe("kit config repoUrl", () => {
     );
   });
 });
+
+describe("kit config version", () => {
+  it("normalizes explicit versions and strips a leading v", () => {
+    expect(validateConfig({ version: " v1.2.3 " }, "kit.config.ts")).toEqual({
+      version: "1.2.3",
+    });
+    expect(validateConfig({ version: "   " }, "kit.config.ts")).toEqual({});
+    expect(() =>
+      validateConfig({ version: 42 as unknown as string }, "kit.config.ts"),
+    ).toThrow('"version" must be a non-empty string');
+  });
+
+  it("reads version from the project package.json", async () => {
+    const dir = tempDir();
+    fs.writeFileSync(
+      path.join(dir, "package.json"),
+      JSON.stringify({ name: "demo", version: "1.0.1" }),
+    );
+
+    await expect(loadConfig(dir)).resolves.toEqual({ version: "1.0.1" });
+  });
+
+  it("prefers an explicit version over package.json", async () => {
+    const dir = tempDir();
+    fs.writeFileSync(
+      path.join(dir, "package.json"),
+      JSON.stringify({ version: "1.0.1" }),
+    );
+    fs.writeFileSync(
+      path.join(dir, "kit.config.json"),
+      JSON.stringify({ version: "v2.0.0" }),
+    );
+
+    await expect(loadConfig(dir)).resolves.toMatchObject({
+      version: "2.0.0",
+    });
+  });
+
+  it("ignores missing, unreadable or versionless package.json files", async () => {
+    const missing = tempDir();
+    await expect(loadConfig(missing)).resolves.toEqual({});
+
+    const malformed = tempDir();
+    fs.writeFileSync(path.join(malformed, "package.json"), "{not json");
+    await expect(loadConfig(malformed)).resolves.toEqual({});
+
+    const versionless = tempDir();
+    fs.writeFileSync(
+      path.join(versionless, "package.json"),
+      JSON.stringify({ private: true }),
+    );
+    await expect(loadConfig(versionless)).resolves.toEqual({});
+  });
+});
