@@ -26,6 +26,11 @@ export function emptyChecks(card: Scorecard): Record<string, boolean> {
 
 export function emptyManual(card: Scorecard): Record<string, string> {
   const manual: Record<string, string> = {};
+  for (const group of card.observations ?? []) {
+    for (const item of group.items) {
+      if (item.input) manual[item.id] = "";
+    }
+  }
   for (const field of card.recordFields ?? []) manual[field.id] = "";
   return manual;
 }

@@ -30,6 +30,8 @@ export const observationItemSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
   negative: z.boolean().optional(),
+  input: z.boolean().optional(),
+  inputPlaceholder: z.string().optional(),
 });
 
 export const observationGroupSchema = z.object({

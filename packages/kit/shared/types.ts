@@ -22,6 +22,9 @@ export interface ObservationItem {
   label: string;
   /** Marks a negative / red-flag observation. The UI styles it, but it does not affect scoring. */
   negative?: boolean;
+  /** Renders a free-text input with this observation; the value is stored in `manual[item.id]`. */
+  input?: boolean;
+  inputPlaceholder?: string;
 }
 
 export interface ObservationGroup {

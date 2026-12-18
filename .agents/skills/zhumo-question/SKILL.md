@@ -116,6 +116,7 @@ Markdown 支持 GFM 表格、列表、代码块、链接等。注意中文强调
 - `bands` 必须从 `0` 到 `max` 连续覆盖，不能有缺口或重叠；`tone` 可选 `accent | gold | green | purple | blue | amber | gray | red`。
 - `observations`、`recordFields` 都可选；省略时评分表不显示对应区域。
 - `observations` 适合放“只记事实、不计分”的现场观察项；`negative: true` 会标红显示。
+- 现场记录项需要手动填写时设置 `input: true`（可选 `inputPlaceholder`），会带行内输入框，值存到 `manual[item.id]` 并随导出。
 - `recordFields` 适合放需要手填的记录项：`type` 为 `text` 或 `textarea`（默认 `textarea`）。
 - 所有评分项 id、现场记录项 id、记录字段 id 必须全局唯一（同组 id 也不能重复）。
 - `fullCredit` 写清楚该项拿满分的标准，供页面评分表和评分者参考。

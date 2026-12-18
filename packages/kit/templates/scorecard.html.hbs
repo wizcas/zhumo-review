@@ -162,7 +162,7 @@
       <h3>{{title}}</h3>
       <ul class="check-list">
         {{#each items}}
-        <li{{#if negative}} class="negative"{{/if}}>{{label}}</li>
+        <li{{#if negative}} class="negative"{{/if}}>{{label}}{{#if input}}：{{input}}{{/if}}</li>
         {{/each}}
       </ul>
     </div>

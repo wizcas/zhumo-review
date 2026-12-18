@@ -306,6 +306,15 @@ export function ScoreDock({
     patch({ manual: { ...(record.manual ?? {}), [fieldId]: value } });
   };
 
+  const setObservationInput = (itemId: string, value: string) => {
+    patch({
+      manual: { ...(record.manual ?? {}), [itemId]: value },
+      ...(value.trim()
+        ? { checks: { ...(record.checks ?? {}), [itemId]: true } }
+        : {}),
+    });
+  };
+
   const jumpToCriterion = (element: HTMLElement) => {
     onRevealTarget?.();
     const scroll = () => scrollToRubricTarget(element);
@@ -489,19 +498,32 @@ export function ScoreDock({
                   {group.items.map((item) => {
                     const checked = record.checks?.[item.id] === true;
                     return (
-                      <label
-                        className={`check-item${checked ? " is-checked" : ""}${item.negative ? " is-negative" : ""}`}
-                        key={item.id}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(event) =>
-                            setCheck(item.id, event.target.checked)
-                          }
-                        />
-                        <span>{item.label}</span>
-                      </label>
+                      <div className="check-item-block" key={item.id}>
+                        <label
+                          className={`check-item${checked ? " is-checked" : ""}${item.negative ? " is-negative" : ""}`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(event) =>
+                              setCheck(item.id, event.target.checked)
+                            }
+                          />
+                          <span>{item.label}</span>
+                        </label>
+                        {item.input && (
+                          <input
+                            className="check-item__text"
+                            type="text"
+                            aria-label={item.label}
+                            value={record.manual?.[item.id] ?? ""}
+                            placeholder={item.inputPlaceholder ?? "请填写"}
+                            onChange={(event) =>
+                              setObservationInput(item.id, event.target.value)
+                            }
+                          />
+                        )}
+                      </div>
                     );
                   })}
                 </div>

@@ -119,6 +119,7 @@ export function renderExport(
           id: item.id,
           label: item.label,
           negative: Boolean(item.negative),
+          input: record.manual?.[item.id] ?? "",
         })),
     }))
     .filter((group) => group.items.length > 0);

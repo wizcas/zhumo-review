@@ -154,10 +154,13 @@ content.
 `bands` must cover `0..max` without gaps. `zhumo dev` refuses to start when
 the scorecard is inconsistent, and prints the reason.
 
-Optional `observations` render checkbox groups in the dock ("现场记录"), and
-optional `recordFields` render free-text inputs ("手动记录"). Both are saved
-with the record and included in exports. Score items, observation items and
-record field ids share one namespace and must be unique.
+Optional `observations` render checkbox groups in the dock ("现场记录"). An
+observation item can set `"input": true` (with optional
+`"inputPlaceholder"`) to render an inline text input; the value is stored in
+`manual[item.id]` and included in exports. Optional `recordFields` render
+free-text inputs ("手动记录"). Both are saved with the record and included in
+exports. Score items, observation items and record field ids share one
+namespace and must be unique.
 
 ### `testing/`
 
