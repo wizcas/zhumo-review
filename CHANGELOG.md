@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/wizcas/zhumo-review/compare/v0.4.0...v0.5.0) (2026-12-18)
+
+
+### Features
+
+* **scorecard:** support inline input on observation items ([#24](https://github.com/wizcas/zhumo-review/issues/24)) ([09c25fe](https://github.com/wizcas/zhumo-review/commit/09c25fea16449fd29b5584cd9dd38e26895132d8))
+* **ui:** show project version in header ([#25](https://github.com/wizcas/zhumo-review/issues/25)) ([fb88663](https://github.com/wizcas/zhumo-review/commit/fb886631cfa73205d6b6c835a6fb402e4e9c5323))
+
 ## [0.4.0](https://github.com/wizcas/zhumo-review/compare/v0.3.0...v0.4.0) (2026-12-15)
 
 
