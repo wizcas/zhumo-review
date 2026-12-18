@@ -11,6 +11,12 @@ const CONFIG_FILES = [
 ];
 
 export async function loadConfig(cwd: string): Promise<KitConfig> {
+  const config = await loadRawConfig(cwd);
+  const version = config.version ?? readPackageVersion(cwd);
+  return version ? { ...config, version } : config;
+}
+
+async function loadRawConfig(cwd: string): Promise<KitConfig> {
   const jsonFile = path.join(cwd, "kit.config.json");
   if (fs.existsSync(jsonFile)) {
     try {
@@ -50,32 +56,69 @@ export async function loadConfig(cwd: string): Promise<KitConfig> {
 
 class InvalidConfigError extends Error {}
 
-export function validateConfig(config: KitConfig, source: string): KitConfig {
-  if (config.repoUrl === undefined) return config;
-  if (typeof config.repoUrl !== "string") {
-    throw new InvalidConfigError(
-      `${source}: "repoUrl" must be a valid http(s) URL`,
-    );
-  }
+/** Strips surrounding whitespace and a leading `v`; empty means no version. */
+export function normalizeVersion(raw: string): string | undefined {
+  const version = raw.trim().replace(/^v/i, "");
+  return version.length > 0 ? version : undefined;
+}
 
-  const repoUrl = config.repoUrl.trim();
-  if (repoUrl.length === 0) {
-    return { ...config, repoUrl: undefined };
-  }
-
-  let parsed: URL;
+function readPackageVersion(cwd: string): string | undefined {
   try {
-    parsed = new URL(repoUrl);
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(cwd, "package.json"), "utf8"),
+    ) as { version?: unknown };
+    return typeof pkg.version === "string"
+      ? normalizeVersion(pkg.version)
+      : undefined;
   } catch {
-    throw new InvalidConfigError(
-      `${source}: "repoUrl" must be a valid http(s) URL, got "${repoUrl}"`,
-    );
+    return undefined;
   }
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new InvalidConfigError(
-      `${source}: "repoUrl" must be a valid http(s) URL, got "${repoUrl}"`,
-    );
+}
+
+export function validateConfig(config: KitConfig, source: string): KitConfig {
+  const next = { ...config };
+
+  if (config.repoUrl !== undefined) {
+    if (typeof config.repoUrl !== "string") {
+      throw new InvalidConfigError(
+        `${source}: "repoUrl" must be a valid http(s) URL`,
+      );
+    }
+
+    const repoUrl = config.repoUrl.trim();
+    if (repoUrl.length === 0) {
+      delete next.repoUrl;
+    } else {
+      let parsed: URL;
+      try {
+        parsed = new URL(repoUrl);
+      } catch {
+        throw new InvalidConfigError(
+          `${source}: "repoUrl" must be a valid http(s) URL, got "${repoUrl}"`,
+        );
+      }
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        throw new InvalidConfigError(
+          `${source}: "repoUrl" must be a valid http(s) URL, got "${repoUrl}"`,
+        );
+      }
+      next.repoUrl = repoUrl;
+    }
   }
 
-  return { ...config, repoUrl };
+  if (config.version !== undefined) {
+    if (typeof config.version !== "string") {
+      throw new InvalidConfigError(
+        `${source}: "version" must be a non-empty string`,
+      );
+    }
+    const version = normalizeVersion(config.version);
+    if (version === undefined) {
+      delete next.version;
+    } else {
+      next.version = version;
+    }
+  }
+
+  return next;
 }
