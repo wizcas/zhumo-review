@@ -184,6 +184,12 @@ describe("export templates", () => {
             { id: "restate", label: "先复述思路" },
             { id: "blind-ai", label: "全盘接受 AI", negative: true },
             { id: "unchecked", label: "没有勾选" },
+            {
+              id: "other",
+              label: "其他工具",
+              input: true,
+              inputPlaceholder: "填写工具名称",
+            },
           ],
         },
       ],
@@ -195,8 +201,12 @@ describe("export templates", () => {
     const extraQuestion: LoadedQuestion = { ...question, scorecard: card };
     const extraRecord: ScoreRecord = {
       ...record,
-      checks: { restate: true, "blind-ai": true },
-      manual: { quote: "第一行\n第二行", empty: "   " },
+      checks: { restate: true, "blind-ai": true, other: true },
+      manual: {
+        quote: "第一行\n第二行",
+        empty: "   ",
+        other: "自定义工具",
+      },
     };
 
     const md = renderExport("md", extraRecord, extraQuestion, tempDir());
@@ -204,6 +214,7 @@ describe("export templates", () => {
     expect(md.content).toContain("### 现场观察");
     expect(md.content).toContain("- 先复述思路");
     expect(md.content).toContain("**[负向]** 全盘接受 AI");
+    expect(md.content).toContain("- 其他工具：自定义工具");
     expect(md.content).not.toContain("没有勾选");
     expect(md.content).toContain("## 🗒️ 手动记录");
     expect(md.content).toContain("### 提示词摘录");
@@ -213,6 +224,7 @@ describe("export templates", () => {
     const html = renderExport("html", extraRecord, extraQuestion, tempDir());
     expect(html.content).toContain("<h2>现场记录</h2>");
     expect(html.content).toContain('class="negative">全盘接受 AI</li>');
+    expect(html.content).toContain("<li>其他工具：自定义工具</li>");
     expect(html.content).not.toContain("没有勾选");
     expect(html.content).toContain("<h2>手动记录</h2>");
     expect(html.content).toContain("第一行\n第二行");
@@ -223,7 +235,15 @@ describe("export templates", () => {
       checks: Record<string, boolean>;
       manual: Record<string, string>;
     };
-    expect(parsed.checks).toEqual({ restate: true, "blind-ai": true });
-    expect(parsed.manual).toEqual({ quote: "第一行\n第二行", empty: "   " });
+    expect(parsed.checks).toEqual({
+      restate: true,
+      "blind-ai": true,
+      other: true,
+    });
+    expect(parsed.manual).toEqual({
+      quote: "第一行\n第二行",
+      empty: "   ",
+      other: "自定义工具",
+    });
   });
 });

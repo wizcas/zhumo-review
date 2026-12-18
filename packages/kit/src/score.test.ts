@@ -173,6 +173,12 @@ describe("scorecard validation", () => {
           items: [
             { id: "restate", label: "先复述思路" },
             { id: "blind-ai", label: "全盘接受 AI", negative: true },
+            {
+              id: "other",
+              label: "其他",
+              input: true,
+              inputPlaceholder: "填写说明",
+            },
           ],
         },
       ],
@@ -184,6 +190,10 @@ describe("scorecard validation", () => {
     expect(parsed.recordFields?.[0]?.type).toBe("textarea");
     expect(parsed.recordFields?.[1]?.type).toBe("text");
     expect(parsed.observations?.[0]?.items[1]?.negative).toBe(true);
+    expect(parsed.observations?.[0]?.items[2]?.input).toBe(true);
+    expect(parsed.observations?.[0]?.items[2]?.inputPlaceholder).toBe(
+      "填写说明",
+    );
   });
 
   it("rejects duplicate ids across score items, observations and record fields", () => {
@@ -210,11 +220,18 @@ describe("scorecard validation", () => {
     const withFields: Scorecard = {
       ...card,
       observations: [
-        { id: "obs", title: "Obs", items: [{ id: "restate", label: "复述" }] },
+        {
+          id: "obs",
+          title: "Obs",
+          items: [
+            { id: "restate", label: "复述" },
+            { id: "other", label: "其他", input: true },
+          ],
+        },
       ],
       recordFields: [{ id: "quote", label: "摘录", type: "textarea" }],
     };
-    expect(emptyChecks(withFields)).toEqual({ restate: false });
-    expect(emptyManual(withFields)).toEqual({ quote: "" });
+    expect(emptyChecks(withFields)).toEqual({ restate: false, other: false });
+    expect(emptyManual(withFields)).toEqual({ other: "", quote: "" });
   });
 });
