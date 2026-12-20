@@ -6,7 +6,7 @@ import {
   useState,
   type ComponentType,
 } from "react";
-import type { QuestionMeta } from "../../../shared/types";
+import type { AttachedModuleMeta, QuestionMeta } from "../../../shared/types";
 import { api } from "../lib/api";
 import { localizedQuestionText, questionLanguages } from "../lib/question-html";
 import { readStoredTabLabel } from "../lib/tabs";
@@ -14,12 +14,25 @@ import { QuestionHero } from "../components/Hero";
 import { Toc } from "../components/Toc";
 import { QuestionContext } from "../mdx/components";
 
+export interface QuestionModuleEntry {
+  meta: AttachedModuleMeta;
+  load: () => Promise<{
+    default: ComponentType;
+  }>;
+}
+
 export interface QuestionEntry {
   meta: QuestionMeta;
   load: () => Promise<{
     default: ComponentType;
     frontmatter: Record<string, unknown>;
   }>;
+  modules?: QuestionModuleEntry[];
+}
+
+interface LoadedModuleView {
+  meta: AttachedModuleMeta;
+  Component: ComponentType;
 }
 
 function initialLanguage(
@@ -51,9 +64,20 @@ export function QuestionPage({
   dockOpen?: boolean;
 }) {
   const [Content, setContent] = useState<ComponentType | null>(null);
+  const [moduleViews, setModuleViews] = useState<LoadedModuleView[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [recordCount, setRecordCount] = useState(0);
   const languages = useMemo(() => questionLanguages(entry.meta), [entry.meta]);
+  const tocChapters = useMemo(
+    () => [
+      ...entry.meta.chapters,
+      ...(entry.modules ?? []).map((module) => ({
+        id: `module-${module.meta.id}`,
+        title: module.meta.title,
+      })),
+    ],
+    [entry],
+  );
   const [language, setLanguage] = useState<string | null>(() =>
     initialLanguage(entry.meta, languages),
   );
@@ -74,12 +98,23 @@ export function QuestionPage({
   useEffect(() => {
     let alive = true;
     setContent(null);
+    setModuleViews([]);
     setError(null);
 
-    entry
-      .load()
-      .then((mod) => {
-        if (alive) setContent(() => mod.default);
+    const moduleEntries = entry.modules ?? [];
+    Promise.all([
+      entry.load(),
+      Promise.all(
+        moduleEntries.map(async (module) => ({
+          meta: module.meta,
+          Component: (await module.load()).default,
+        })),
+      ),
+    ])
+      .then(([mod, views]) => {
+        if (!alive) return;
+        setContent(() => mod.default);
+        setModuleViews(views);
       })
       .catch((cause) => {
         if (alive) setError((cause as Error).message);
@@ -114,7 +149,7 @@ export function QuestionPage({
       <div className="wrap">
         <div className="layout">
           <Toc
-            chapters={entry.meta.chapters}
+            chapters={tocChapters}
             ready={Boolean(Content)}
             onOpen={onTocOpen}
             dockOpen={dockOpen}
@@ -124,6 +159,24 @@ export function QuestionPage({
             {error && <div className="notice">题目加载失败：{error}</div>}
             {!error && !Content && <p className="empty">载入中…</p>}
             {Content && <Content />}
+            {!error &&
+              moduleViews.map(({ meta, Component }) => (
+                <section
+                  className="attached-module"
+                  id={`module-${meta.id}`}
+                  key={meta.id}
+                  data-module-kind={meta.kind}
+                >
+                  {meta.collapsed ? (
+                    <details className="attached-module__details">
+                      <summary>{meta.title}</summary>
+                      <Component />
+                    </details>
+                  ) : (
+                    <Component />
+                  )}
+                </section>
+              ))}
           </article>
         </div>
       </div>

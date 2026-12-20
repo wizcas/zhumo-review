@@ -29,6 +29,7 @@ const question: LoadedQuestion = {
   file: "",
   frontmatter: { title: "演示题", subtitle: "副标题" },
   scorecard,
+  modules: [],
   chapters: [],
   body: "",
 };
