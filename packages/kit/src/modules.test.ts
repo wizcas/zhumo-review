@@ -117,8 +117,14 @@ describe("shared modules", () => {
         title: "Shared playbook",
         kind: "playbook",
         collapsed: true,
+        chapters: [{ id: "shared-playbook", title: "Shared playbook" }],
       },
-      { id: "shared-review", title: "Shared review", kind: "scored" },
+      {
+        id: "shared-review",
+        title: "Shared review",
+        kind: "scored",
+        chapters: [{ id: "shared-review", title: "Shared review" }],
+      },
     ]);
   });
 

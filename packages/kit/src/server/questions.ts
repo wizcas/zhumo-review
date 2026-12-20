@@ -293,6 +293,7 @@ export function toMeta(question: LoadedQuestion): QuestionMeta {
     ...(module.manifest.collapsed !== undefined
       ? { collapsed: module.manifest.collapsed }
       : {}),
+    chapters: module.chapters,
   }));
 
   return {

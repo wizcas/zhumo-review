@@ -89,6 +89,8 @@ export interface AttachedModuleMeta {
   title: string;
   kind: ModuleKind;
   collapsed?: boolean;
+  /** Chapters from the module content, used for the shared table of contents. */
+  chapters?: Chapter[];
 }
 
 export interface QuestionTestingInfo {

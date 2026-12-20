@@ -74,6 +74,10 @@ export function QuestionPage({
       ...(entry.modules ?? []).map((module) => ({
         id: `module-${module.meta.id}`,
         title: module.meta.title,
+        children: (module.meta.chapters ?? []).flatMap((chapter, index) => [
+          ...(index === 0 ? [] : [{ id: chapter.id, title: chapter.title }]),
+          ...(chapter.children ?? []),
+        ]),
       })),
     ],
     [entry],

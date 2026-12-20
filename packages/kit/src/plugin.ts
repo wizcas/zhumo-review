@@ -109,6 +109,7 @@ async function renderQuestionIndex(cwd: string): Promise<string> {
         ...(module.manifest.collapsed !== undefined
           ? { collapsed: module.manifest.collapsed }
           : {}),
+        chapters: module.chapters,
       };
       return `{
     meta: ${JSON.stringify(moduleMeta)},
