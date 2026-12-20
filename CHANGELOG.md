@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/wizcas/zhumo-review/compare/v0.5.0...v0.6.0) (2026-12-20)
+
+
+### Features
+
+* support shared question modules and effective scorecards ([#27](https://github.com/wizcas/zhumo-review/issues/27)) ([b1ff35a](https://github.com/wizcas/zhumo-review/commit/b1ff35a2afa7fde22e65d704468facd53d8373ef))
+
 ## [0.5.0](https://github.com/wizcas/zhumo-review/compare/v0.4.0...v0.5.0) (2026-12-18)
 
 
