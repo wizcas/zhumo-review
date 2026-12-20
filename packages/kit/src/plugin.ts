@@ -8,7 +8,9 @@ import type { Plugin, ViteDevServer } from "vite";
 import {
   listQuestionIds,
   loadAllQuestions,
+  loadModule,
   loadQuestion,
+  modulesDir,
   toMeta,
 } from "./server/questions.js";
 import { createApiMiddleware } from "./server/middleware.js";
@@ -25,6 +27,8 @@ export function zhumoReview(options: ZhumoReviewPluginOptions): Plugin {
   const { cwd } = options;
   const config = options.config ?? {};
   const questionsRoot = path.join(cwd, "questions");
+  const modulesRoot = modulesDir(cwd);
+  const watchRoots = [questionsRoot, modulesRoot];
 
   return {
     name: "zhumo-review",
@@ -37,6 +41,9 @@ export function zhumoReview(options: ZhumoReviewPluginOptions): Plugin {
         return `${VIRTUAL_PREFIX}config`;
       }
       if (id.startsWith("virtual:zhumo/question/")) {
+        return VIRTUAL_PREFIX + id.slice("virtual:zhumo/".length);
+      }
+      if (id.startsWith("virtual:zhumo/module/")) {
         return VIRTUAL_PREFIX + id.slice("virtual:zhumo/".length);
       }
       return null;
@@ -58,6 +65,10 @@ export function zhumoReview(options: ZhumoReviewPluginOptions): Plugin {
         return renderQuestionModule(cwd, key.slice("question/".length));
       }
 
+      if (key.startsWith("module/")) {
+        return renderModuleModule(cwd, key.slice("module/".length));
+      }
+
       return null;
     },
 
@@ -68,10 +79,11 @@ export function zhumoReview(options: ZhumoReviewPluginOptions): Plugin {
     configureServer(server: ViteDevServer) {
       server.middlewares.use(createApiMiddleware({ cwd, config }));
 
-      if (fs.existsSync(questionsRoot)) {
-        server.watcher.add(questionsRoot);
+      const roots = watchRoots.filter((root) => fs.existsSync(root));
+      if (roots.length > 0) {
+        server.watcher.add(roots);
         server.watcher.on("all", (_event, file) => {
-          if (!file.startsWith(questionsRoot)) return;
+          if (!roots.some((root) => file.startsWith(root))) return;
           const modules = server.moduleGraph.idToModuleMap;
           for (const [moduleId, mod] of modules) {
             if (moduleId.startsWith(VIRTUAL_PREFIX)) {
@@ -89,28 +101,54 @@ async function renderQuestionIndex(cwd: string): Promise<string> {
   const questions = await loadAllQuestions(cwd);
   const entries = questions.map((question) => {
     const meta = toMeta(question);
+    const moduleEntries = question.modules.map((module) => {
+      const moduleMeta = {
+        id: module.id,
+        title: module.manifest.title,
+        kind: module.manifest.kind,
+        ...(module.manifest.collapsed !== undefined
+          ? { collapsed: module.manifest.collapsed }
+          : {}),
+        chapters: module.chapters,
+      };
+      return `{
+    meta: ${JSON.stringify(moduleMeta)},
+    load: () => import("virtual:zhumo/module/${module.id}")
+  }`;
+    });
     return `{
   meta: ${JSON.stringify(meta)},
-  load: () => import("virtual:zhumo/question/${question.id}")
+  load: () => import("virtual:zhumo/question/${question.id}"),
+  modules: [${moduleEntries.join(",\n")}]
 }`;
   });
 
   return `export const questions = [\n${entries.join(",\n")}\n];\n`;
 }
 
-async function renderQuestionModule(cwd: string, id: string): Promise<string> {
-  const question = await loadQuestion(cwd, id);
-  const parsed = matter(await fs.promises.readFile(question.file, "utf8"));
-
-  const compiled = await compile(parsed.content, {
+async function compileMdx(content: string): Promise<string> {
+  const compiled = await compile(content, {
     outputFormat: "program",
     providerImportSource: "@mdx-js/react",
     remarkPlugins: [remarkGfm],
     rehypePlugins: [rehypeSlug],
     development: false,
   });
+  return String(compiled);
+}
 
-  return `${String(compiled)}\nexport const frontmatter = ${JSON.stringify(parsed.data)};\n`;
+async function renderQuestionModule(cwd: string, id: string): Promise<string> {
+  const question = await loadQuestion(cwd, id);
+  const parsed = matter(await fs.promises.readFile(question.file, "utf8"));
+  const compiled = await compileMdx(parsed.content);
+  return `${compiled}\nexport const frontmatter = ${JSON.stringify(parsed.data)};\n`;
+}
+
+async function renderModuleModule(cwd: string, id: string): Promise<string> {
+  const module = await loadModule(cwd, id);
+  const parsed = matter(await fs.promises.readFile(module.file, "utf8"));
+  const compiled = await compileMdx(parsed.content);
+  return `${compiled}\nexport const frontmatter = ${JSON.stringify(parsed.data)};\n`;
 }
 
 export async function warmup(cwd: string): Promise<void> {

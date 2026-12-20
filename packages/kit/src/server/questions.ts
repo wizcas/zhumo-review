@@ -2,14 +2,22 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import GithubSlugger from "github-slugger";
-import { parseFrontmatter, parseScorecard } from "../schema.js";
+import {
+  parseBaseScorecard,
+  parseFrontmatter,
+  parseModuleManifest,
+  parseModuleScorecard,
+} from "../schema.js";
 import {
   isLanguageCode,
   lookupLocalizedText,
   normalizeLanguageCode,
 } from "../../shared/i18n.js";
 import type {
+  AttachedModuleMeta,
   Chapter,
+  ModuleManifest,
+  ModuleScorecard,
   QuestionFrontmatter,
   QuestionLanguageTab,
   QuestionMeta,
@@ -19,12 +27,25 @@ import type {
 import { stripMarkdown } from "../../shared/score.js";
 import { testingInfo } from "./testing.js";
 
+export interface LoadedModule {
+  id: string;
+  dir: string;
+  file: string;
+  manifest: ModuleManifest;
+  scorecard?: ModuleScorecard;
+  chapters: Chapter[];
+  body: string;
+}
+
 export interface LoadedQuestion {
   id: string;
   dir: string;
   file: string;
   frontmatter: QuestionFrontmatter;
+  /** Effective scorecard: this question's groups plus attached scored modules. */
   scorecard: Scorecard;
+  /** Shared modules automatically attached by the question's tags or id. */
+  modules: LoadedModule[];
   chapters: Chapter[];
   body: string;
   testing?: QuestionTestingInfo;
@@ -32,6 +53,10 @@ export interface LoadedQuestion {
 
 export function questionsDir(cwd: string): string {
   return path.join(cwd, "questions");
+}
+
+export function modulesDir(cwd: string): string {
+  return path.join(cwd, "modules");
 }
 
 export async function listQuestionIds(cwd: string): Promise<string[]> {
@@ -50,9 +75,154 @@ export async function listQuestionIds(cwd: string): Promise<string[]> {
     .sort();
 }
 
-export async function loadQuestion(
+export async function listModuleIds(cwd: string): Promise<string[]> {
+  const dir = modulesDir(cwd);
+  if (!fs.existsSync(dir)) return [];
+  const entries = await fs.promises.readdir(dir, { withFileTypes: true });
+  return entries
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        !entry.name.startsWith("_") &&
+        !entry.name.startsWith("."),
+    )
+    .map((entry) => entry.name)
+    .filter((name) => fs.existsSync(path.join(dir, name, "module.json")))
+    .sort();
+}
+
+export async function loadModule(
   cwd: string,
   id: string,
+): Promise<LoadedModule> {
+  if (!/^[a-zA-Z0-9._-]+$/.test(id)) {
+    throw new Error(`invalid module id "${id}"`);
+  }
+
+  const dir = path.join(modulesDir(cwd), id);
+  const manifestFile = path.join(dir, "module.json");
+  if (!fs.existsSync(manifestFile)) {
+    throw new Error(`module "${id}" not found: expected ${manifestFile}`);
+  }
+
+  let manifest: ModuleManifest;
+  try {
+    manifest = parseModuleManifest(
+      JSON.parse(await fs.promises.readFile(manifestFile, "utf8")),
+    );
+    if (manifest.id !== id) {
+      throw new Error(
+        `manifest id "${manifest.id}" does not match folder "${id}"`,
+      );
+    }
+  } catch (error) {
+    throw new Error(`[module:${id}] ${(error as Error).message}`, {
+      cause: error,
+    });
+  }
+
+  const file = path.join(dir, "content.mdx");
+  if (!fs.existsSync(file)) {
+    throw new Error(`module "${id}" is missing content.mdx`);
+  }
+
+  let scorecard: ModuleScorecard | undefined;
+  if (manifest.kind === "scored") {
+    const scorecardFile = path.join(dir, "scorecard.json");
+    if (!fs.existsSync(scorecardFile)) {
+      throw new Error(`scored module "${id}" is missing scorecard.json`);
+    }
+    try {
+      scorecard = parseModuleScorecard(
+        JSON.parse(await fs.promises.readFile(scorecardFile, "utf8")),
+      );
+    } catch (error) {
+      throw new Error(`[module:${id}] ${(error as Error).message}`, {
+        cause: error,
+      });
+    }
+  }
+
+  const body = await fs.promises.readFile(file, "utf8");
+  return {
+    id,
+    dir,
+    file,
+    manifest,
+    ...(scorecard ? { scorecard } : {}),
+    chapters: extractChapters(matter(body).content),
+    body: matter(body).content,
+  };
+}
+
+export async function loadAllModules(cwd: string): Promise<LoadedModule[]> {
+  const ids = await listModuleIds(cwd);
+  const modules: LoadedModule[] = [];
+  for (const id of ids) {
+    modules.push(await loadModule(cwd, id));
+  }
+  return modules;
+}
+
+function moduleAttachesToQuestion(
+  module: LoadedModule,
+  id: string,
+  tags: string[],
+): boolean {
+  const attach = module.manifest.attach;
+  if (!attach) return false;
+  const byId = (attach.questionIds ?? []).includes(id);
+  const byTag = (attach.tags ?? []).some((tag) => tags.includes(tag));
+  return byId || byTag;
+}
+
+function mergeScorecard(
+  base: Scorecard,
+  modules: LoadedModule[],
+  questionId: string,
+): Scorecard {
+  const scored = modules.filter((module) => module.manifest.kind === "scored");
+  const groups = [
+    ...base.groups,
+    ...scored.flatMap((module) => module.scorecard?.groups ?? []),
+  ];
+
+  const groupIds = new Set<string>();
+  const itemIds = new Set<string>();
+  let sum = 0;
+  for (const group of groups) {
+    if (groupIds.has(group.id)) {
+      throw new Error(
+        `[${questionId}] duplicate score group id "${group.id}" after attaching modules`,
+      );
+    }
+    groupIds.add(group.id);
+    for (const item of group.items) {
+      if (itemIds.has(item.id)) {
+        throw new Error(
+          `[${questionId}] duplicate score item id "${item.id}" after attaching modules`,
+        );
+      }
+      itemIds.add(item.id);
+      sum += item.max;
+    }
+  }
+
+  if (sum !== base.max) {
+    const attached = scored.map((module) => module.id).join(", ");
+    throw new Error(
+      `[${questionId}] score items add up to ${sum}, but "max" is ${base.max}` +
+        (attached ? ` (attached scored modules: ${attached})` : ""),
+    );
+  }
+
+  return { ...base, groups };
+}
+
+async function loadQuestionWithModules(
+  cwd: string,
+  id: string,
+  modules: LoadedModule[],
 ): Promise<LoadedQuestion> {
   if (!/^[a-zA-Z0-9._-]+$/.test(id)) {
     throw new Error(`invalid question id "${id}"`);
@@ -80,14 +250,20 @@ export async function loadQuestion(
     throw new Error(`question "${id}" is missing scorecard.json`);
   }
 
-  let scorecard: Scorecard;
+  let baseScorecard: Scorecard;
   try {
-    scorecard = parseScorecard(
+    baseScorecard = parseBaseScorecard(
       JSON.parse(await fs.promises.readFile(scorecardFile, "utf8")),
     );
   } catch (error) {
     throw new Error(`[${id}] ${(error as Error).message}`, { cause: error });
   }
+
+  const tags = frontmatter.tags ?? [];
+  const attached = modules.filter((module) =>
+    moduleAttachesToQuestion(module, id, tags),
+  );
+  const scorecard = mergeScorecard(baseScorecard, attached, id);
 
   return {
     id,
@@ -95,13 +271,31 @@ export async function loadQuestion(
     file,
     frontmatter,
     scorecard,
+    modules: attached,
     chapters: extractChapters(parsed.content),
     body: parsed.content,
     testing: await testingInfo(dir),
   };
 }
 
+export async function loadQuestion(
+  cwd: string,
+  id: string,
+): Promise<LoadedQuestion> {
+  return loadQuestionWithModules(cwd, id, await loadAllModules(cwd));
+}
+
 export function toMeta(question: LoadedQuestion): QuestionMeta {
+  const modules: AttachedModuleMeta[] = question.modules.map((module) => ({
+    id: module.id,
+    title: module.manifest.title,
+    kind: module.manifest.kind,
+    ...(module.manifest.collapsed !== undefined
+      ? { collapsed: module.manifest.collapsed }
+      : {}),
+    chapters: module.chapters,
+  }));
+
   return {
     ...question.frontmatter,
     id: question.id,
@@ -116,15 +310,19 @@ export function toMeta(question: LoadedQuestion): QuestionMeta {
       }),
     ),
     scorecard: question.scorecard,
+    ...(modules.length > 0 ? { modules } : {}),
     testing: question.testing,
   };
 }
 
 export async function loadAllQuestions(cwd: string): Promise<LoadedQuestion[]> {
-  const ids = await listQuestionIds(cwd);
+  const [ids, modules] = await Promise.all([
+    listQuestionIds(cwd),
+    loadAllModules(cwd),
+  ]);
   const questions: LoadedQuestion[] = [];
   for (const id of ids) {
-    questions.push(await loadQuestion(cwd, id));
+    questions.push(await loadQuestionWithModules(cwd, id, modules));
   }
   return questions;
 }

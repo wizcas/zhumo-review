@@ -1524,3 +1524,19 @@ body.dock-closed .dock-fab { display: inline-flex; }
 .react-datepicker__today-button {
   display: none;
 }
+
+.attached-module {
+  margin-top: 56px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-2);
+}
+.attached-module__details > summary {
+  cursor: pointer;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  color: var(--ink);
+  padding: 10px 0;
+}
+.attached-module__details > summary:hover {
+  color: var(--zhu-deep);
+}

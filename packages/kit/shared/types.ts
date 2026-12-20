@@ -61,6 +61,38 @@ export interface Scorecard {
   recordFields?: RecordField[];
 }
 
+export type ModuleKind = "scored" | "playbook";
+
+export interface ModuleAttach {
+  tags?: string[];
+  questionIds?: string[];
+}
+
+export interface ModuleManifest {
+  id: string;
+  title: string;
+  kind: ModuleKind;
+  attach?: ModuleAttach;
+  /** Collapse the attached module by default in the question page. */
+  collapsed?: boolean;
+}
+
+/** A module's own scorecard: groups only; bands and observations come from the host question. */
+export interface ModuleScorecard {
+  version: 1;
+  max: number;
+  groups: ScoreGroup[];
+}
+
+export interface AttachedModuleMeta {
+  id: string;
+  title: string;
+  kind: ModuleKind;
+  collapsed?: boolean;
+  /** Chapters from the module content, used for the shared table of contents. */
+  chapters?: Chapter[];
+}
+
 export interface QuestionTestingInfo {
   fileCount: number;
   bytes: number;
@@ -107,6 +139,8 @@ export interface QuestionMeta extends QuestionFrontmatter {
   /** Language tabs found in the question statement, used to connect labels to lang codes. */
   statementLanguages?: QuestionLanguageTab[];
   scorecard: Scorecard;
+  /** Automatically attached shared modules, in load order. */
+  modules?: AttachedModuleMeta[];
   /** Present when `questions/<id>/testing/` contains files. */
   testing?: QuestionTestingInfo;
 }

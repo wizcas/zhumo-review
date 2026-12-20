@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { isLanguageCode } from "../shared/i18n.js";
-import type { Scorecard } from "../shared/types.js";
+import type {
+  ModuleManifest,
+  ModuleScorecard,
+  Scorecard,
+} from "../shared/types.js";
 
 const toneSchema = z.enum([
   "accent",
@@ -54,29 +58,105 @@ export const bandSchema = z.object({
   tone: toneSchema.default("gray"),
 });
 
-export const scorecardSchema = z
+function makeScorecardSchema(requireOwnSum: boolean) {
+  return z
+    .object({
+      version: z.literal(1),
+      max: z.number().int().positive(),
+      groups: z.array(scoreGroupSchema).min(1),
+      bands: z.array(bandSchema).min(1),
+      observations: z.array(observationGroupSchema).optional(),
+      recordFields: z.array(recordFieldSchema).optional(),
+    })
+    .superRefine((card, ctx) => {
+      const seen = new Set<string>();
+      const seenGroups = new Set<string>();
+      let sum = 0;
+
+      const claim = (id: string, kind: string) => {
+        if (seen.has(id)) {
+          ctx.addIssue({
+            code: "custom",
+            message: `duplicate ${kind} id "${id}"`,
+          });
+        }
+        seen.add(id);
+      };
+
+      for (const group of card.groups) {
+        if (seenGroups.has(group.id)) {
+          ctx.addIssue({
+            code: "custom",
+            message: `duplicate score group id "${group.id}"`,
+          });
+        }
+        seenGroups.add(group.id);
+        for (const item of group.items) {
+          claim(item.id, "score item");
+          sum += item.max;
+        }
+      }
+
+      for (const group of card.observations ?? []) {
+        if (seenGroups.has(group.id)) {
+          ctx.addIssue({
+            code: "custom",
+            message: `duplicate group id "${group.id}"`,
+          });
+        }
+        seenGroups.add(group.id);
+        for (const item of group.items) {
+          claim(item.id, "observation item");
+        }
+      }
+
+      for (const field of card.recordFields ?? []) {
+        claim(field.id, "record field");
+      }
+
+      if (requireOwnSum && sum !== card.max) {
+        ctx.addIssue({
+          code: "custom",
+          message: `items add up to ${sum}, but "max" is ${card.max}`,
+        });
+      }
+
+      const bands = [...card.bands].sort((a, b) => a.min - b.min);
+      let cursor = 0;
+      for (const band of bands) {
+        if (band.min !== cursor) {
+          ctx.addIssue({
+            code: "custom",
+            message: `bands must cover 0..${card.max} without gaps: expected a band starting at ${cursor}, found ${band.min}`,
+          });
+          return;
+        }
+        cursor = band.max + 1;
+      }
+      if (cursor !== card.max + 1) {
+        ctx.addIssue({
+          code: "custom",
+          message: `bands must cover 0..${card.max}: coverage stops at ${cursor - 1}`,
+        });
+      }
+    });
+}
+
+export const scorecardSchema = makeScorecardSchema(true);
+
+/** Question scorecards may reserve part of `max` for automatically attached scored modules. */
+export const baseScorecardSchema = makeScorecardSchema(false);
+
+export const moduleScorecardSchema = z
   .object({
     version: z.literal(1),
     max: z.number().int().positive(),
     groups: z.array(scoreGroupSchema).min(1),
-    bands: z.array(bandSchema).min(1),
-    observations: z.array(observationGroupSchema).optional(),
-    recordFields: z.array(recordFieldSchema).optional(),
   })
   .superRefine((card, ctx) => {
     const seen = new Set<string>();
     const seenGroups = new Set<string>();
     let sum = 0;
-
-    const claim = (id: string, kind: string) => {
-      if (seen.has(id)) {
-        ctx.addIssue({
-          code: "custom",
-          message: `duplicate ${kind} id "${id}"`,
-        });
-      }
-      seen.add(id);
-    };
 
     for (const group of card.groups) {
       if (seenGroups.has(group.id)) {
@@ -87,26 +167,15 @@ export const scorecardSchema = z
       }
       seenGroups.add(group.id);
       for (const item of group.items) {
-        claim(item.id, "score item");
+        if (seen.has(item.id)) {
+          ctx.addIssue({
+            code: "custom",
+            message: `duplicate score item id "${item.id}"`,
+          });
+        }
+        seen.add(item.id);
         sum += item.max;
       }
-    }
-
-    for (const group of card.observations ?? []) {
-      if (seenGroups.has(group.id)) {
-        ctx.addIssue({
-          code: "custom",
-          message: `duplicate group id "${group.id}"`,
-        });
-      }
-      seenGroups.add(group.id);
-      for (const item of group.items) {
-        claim(item.id, "observation item");
-      }
-    }
-
-    for (const field of card.recordFields ?? []) {
-      claim(field.id, "record field");
     }
 
     if (sum !== card.max) {
@@ -115,26 +184,20 @@ export const scorecardSchema = z
         message: `items add up to ${sum}, but "max" is ${card.max}`,
       });
     }
-
-    const bands = [...card.bands].sort((a, b) => a.min - b.min);
-    let cursor = 0;
-    for (const band of bands) {
-      if (band.min !== cursor) {
-        ctx.addIssue({
-          code: "custom",
-          message: `bands must cover 0..${card.max} without gaps: expected a band starting at ${cursor}, found ${band.min}`,
-        });
-        return;
-      }
-      cursor = band.max + 1;
-    }
-    if (cursor !== card.max + 1) {
-      ctx.addIssue({
-        code: "custom",
-        message: `bands must cover 0..${card.max}: coverage stops at ${cursor - 1}`,
-      });
-    }
   });
+
+export const moduleManifestSchema = z.object({
+  id: z.string().regex(/^[a-zA-Z0-9._-]+$/, "invalid module id"),
+  title: z.string().min(1),
+  kind: z.enum(["scored", "playbook"]),
+  attach: z
+    .object({
+      tags: z.array(z.string()).optional(),
+      questionIds: z.array(z.string()).optional(),
+    })
+    .optional(),
+  collapsed: z.boolean().optional(),
+});
 
 const localizedTextSchema = z
   .record(z.string(), z.string())
@@ -190,6 +253,45 @@ export function parseScorecard(raw: unknown): Scorecard {
     throw new Error(`invalid scorecard:\n${detail}`);
   }
   return result.data as Scorecard;
+}
+
+export function parseBaseScorecard(raw: unknown): Scorecard {
+  const result = baseScorecardSchema.safeParse(raw);
+  if (!result.success) {
+    const detail = result.error.issues
+      .map(
+        (issue) => `  · ${issue.path.join(".") || "(root)"}: ${issue.message}`,
+      )
+      .join("\n");
+    throw new Error(`invalid scorecard:\n${detail}`);
+  }
+  return result.data as Scorecard;
+}
+
+export function parseModuleManifest(raw: unknown): ModuleManifest {
+  const result = moduleManifestSchema.safeParse(raw);
+  if (!result.success) {
+    const detail = result.error.issues
+      .map(
+        (issue) => `  · ${issue.path.join(".") || "(root)"}: ${issue.message}`,
+      )
+      .join("\n");
+    throw new Error(`invalid module manifest:\n${detail}`);
+  }
+  return result.data;
+}
+
+export function parseModuleScorecard(raw: unknown): ModuleScorecard {
+  const result = moduleScorecardSchema.safeParse(raw);
+  if (!result.success) {
+    const detail = result.error.issues
+      .map(
+        (issue) => `  · ${issue.path.join(".") || "(root)"}: ${issue.message}`,
+      )
+      .join("\n");
+    throw new Error(`invalid module scorecard:\n${detail}`);
+  }
+  return result.data;
 }
 
 export function parseFrontmatter(
